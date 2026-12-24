@@ -1,3 +1,4 @@
+#include "fnt.h"
 #include "g3d.h"
 
 #include <math.h>

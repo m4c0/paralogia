@@ -81,6 +81,7 @@ int main() {
   RUN("llvm-rc", "/FO", "out/test-battle.res", "test-battle.rc");
 #endif
 
+  RUN("clang", "-Wall", "-g", "-c", "-x", "c", "-D", "FNT_IMPLEMENTATION", "-o", "out/fnt.o", "fnt.h");
   RUN("clang", "-Wall", "-g", "-c", "-o", "out/test-battle.o", "test-battle.c");
   RUN("clang", "-o", EXE("test-battle"), "out/app.o", "out/test-battle.o");
   return 0;
