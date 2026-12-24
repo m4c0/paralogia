@@ -22,6 +22,7 @@ static g3d_buffer_t * g_buf_pce;
 static g3d_pipeline_t * g_ppl_brd;
 static g3d_pipeline_t * g_ppl_mov;
 static g3d_pipeline_t * g_ppl_pce;
+static g3d_pipeline_t * g_ppl_sqr;
 
 static inline float clamp(float x, float a, float b) {
   if (x < a) return a;
@@ -55,6 +56,7 @@ int g3d_init(const g3d_init_t * t) {
   g_ppl_brd = t->new_pipeline(t->ptr, "test-battle.brd", 2, 0);
   g_ppl_mov = t->new_pipeline(t->ptr, "test-battle.mov", 2, 0);
   g_ppl_pce = t->new_pipeline(t->ptr, "test-battle.pce", 2, 0);
+  g_ppl_sqr = t->new_pipeline(t->ptr, "test-battle.sqr", 2, 0);
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
   g_glb.brd_sz = (int2){ 20, 20 };
