@@ -6,9 +6,12 @@
 #include "test-battle.com.shd.h"
 
 #define MAX_PIECES 20
+#define MAX_QUADS 20
 
 static pce_t g_pces[MAX_PIECES] = {0};
 static unsigned g_pces_n;
+
+static sqr_t g_sqrs[MAX_QUADS] = {0};
 
 static glb_t g_glb;
 
@@ -18,6 +21,7 @@ static int g_board_loaded;
 static g3d_buffer_t * g_buf_brd;
 static g3d_buffer_t * g_buf_glb;
 static g3d_buffer_t * g_buf_pce;
+static g3d_buffer_t * g_buf_sqr;
 
 static g3d_pipeline_t * g_ppl_brd;
 static g3d_pipeline_t * g_ppl_mov;
@@ -67,6 +71,7 @@ int g3d_init(const g3d_init_t * t) {
 
   g_buf_brd = t->new_buffer(t->ptr, sizeof(brd_t) * 20 * 20);
   g_buf_pce = t->new_buffer(t->ptr, sizeof(pce_t) * MAX_PIECES);
+  g_buf_sqr = t->new_buffer(t->ptr, sizeof(sqr_t) * MAX_QUADS);
 
   brd_t * brd = g_board;
   brd[21] = brd[22] = brd[23] = brd[24] = (brd_t){ 1 };
@@ -88,6 +93,12 @@ int g3d_frame(const g3d_frame_t * t) {
     t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
     g_board_loaded = 1;
   }
+
+  g_sqrs[0] = (sqr_t) {
+    .from = { 0, 0 },
+    .to   = { 1, 1 },
+  };
+  t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 
   g_glb.trans.x = clamp(g_glb.trans.x, 0, g_glb.brd_sz.x);
   g_glb.trans.y = clamp(g_glb.trans.y, 0, g_glb.brd_sz.y);
@@ -121,6 +132,16 @@ int g3d_frame(const g3d_frame_t * t) {
     .samplers  = (g3d_sampler_t *[]) { 0 },
     .textures  = (g3d_texture_t *[]) { 0 },
     .instances = g_pces_n,
+  };
+  t->render(&rnd);
+
+  rnd = (g3d_frame_render_t) {
+    .ptr       = t->ptr,
+    .pipeline  = g_ppl_sqr,
+    .buffers   = (g3d_buffer_t *[]) { g_buf_glb, g_buf_sqr, 0 },
+    .samplers  = (g3d_sampler_t *[]) { 0 },
+    .textures  = (g3d_texture_t *[]) { 0 },
+    .instances = 1,
   };
   t->render(&rnd);
 
