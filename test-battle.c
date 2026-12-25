@@ -94,9 +94,14 @@ int g3d_frame(const g3d_frame_t * t) {
     g_board_loaded = 1;
   }
 
-  g_sqrs[0] = (sqr_t) {
+  int sqr_n = 0;
+  g_sqrs[sqr_n++] = (sqr_t) {
     .from = { 0, 0 },
     .to   = { 1, 1 },
+  };
+  g_sqrs[sqr_n++] = (sqr_t) {
+    .from = { 1, 1 },
+    .to   = { 3, 2 },
   };
   t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 
@@ -141,7 +146,7 @@ int g3d_frame(const g3d_frame_t * t) {
     .buffers   = (g3d_buffer_t *[]) { g_buf_glb, g_buf_sqr, 0 },
     .samplers  = (g3d_sampler_t *[]) { 0 },
     .textures  = (g3d_texture_t *[]) { 0 },
-    .instances = 1,
+    .instances = sqr_n,
   };
   t->render(&rnd);
 
