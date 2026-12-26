@@ -6,7 +6,7 @@
 #include "test-battle.com.shd.h"
 
 #define MAX_PIECES 20
-#define MAX_QUADS 20
+#define MAX_QUADS 2000
 
 static pce_t g_pces[MAX_PIECES] = {0};
 static unsigned g_pces_n;
@@ -96,6 +96,16 @@ int g3d_init(const g3d_init_t * t) {
 void g3d_deinit(void) {
 }
 
+static void _str(void * ptr, int x1, int y1, int x2, int y2) {
+  int * i = ptr;
+
+  sqr_t * s = &g_sqrs[(*i)++];
+  s->colour = 0xffffffff;
+  s->from.x = g_glb.mouse.x + 1 + (double)(x1 - 1) / 100.;
+  s->from.y = g_glb.mouse.y + 0 + (double)(y1 - 1) / 100.;
+  s->to.x   = g_glb.mouse.x + 1 + (double)(x2 + 1) / 100.;
+  s->to.y   = g_glb.mouse.y + 0 + (double)(y2 + 1) / 100.;
+}
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
     t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * 20 * 20);
@@ -110,6 +120,14 @@ int g3d_frame(const g3d_frame_t * t) {
       .to   = i2f(i2add(g_glb.mouse, i2new(3, 4))),
       .colour = 0x445566ff,
     };
+
+    fnt_pen_t pen = {
+      .line = _str,
+      .ptr  = &sqr_n,
+      .x    = 10,
+      .y    = 60,
+    };
+    fnt_layout(&pen, "Teste", -1);
   }
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 

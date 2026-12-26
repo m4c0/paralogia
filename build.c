@@ -84,7 +84,7 @@ int main() {
 
   RUN("clang", "-Wall", "-g", "-c", "-x", "c", "-D", "FNT_IMPLEMENTATION", "-o", "out/fnt.o", "fnt.h");
   RUN("clang", "-Wall", "-g", "-c", "-o", "out/test-battle.o", "test-battle.c");
-  RUN("clang", "-o", EXE("test-battle"), "out/app.o", "out/test-battle.o");
+  RUN("clang", "-o", EXE("test-battle"), "out/app.o", "out/fnt.o", "out/test-battle.o");
   return 0;
 }
 
