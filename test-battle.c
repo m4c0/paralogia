@@ -98,10 +98,12 @@ int g3d_frame(const g3d_frame_t * t) {
   g_sqrs[sqr_n++] = (sqr_t) {
     .from = { 0, 0 },
     .to   = { 1, 1 },
+    .colour = 0x445566ff,
   };
   g_sqrs[sqr_n++] = (sqr_t) {
     .from = { 1, 1 },
     .to   = { 3, 2 },
+    .colour = 0x665544ff,
   };
   t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 

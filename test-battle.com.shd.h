@@ -27,6 +27,8 @@ typedef struct sqr_s {
   // TODO: colour, roundness, shadow?
   float2 from;
   float2 to;
+  unsigned colour;
+  int pad[3];
 } sqr_t;
 
 static inline float aspect(float a, float b) {
