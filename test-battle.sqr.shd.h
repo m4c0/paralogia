@@ -18,11 +18,16 @@ struct fs_out {
 vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   float2 fp = float2(vid & 1, (vid >> 1) & 1);
 
-  float2 p = mix(b1[iid].from, b1[iid].to, fp);
+  float2 p0 = b1[iid].from;
+  float2 p1 = b1[iid].to;
+  float2 aa = min(p0, p1);
+  float2 bb = max(p0, p1);
+
+  float2 pp = aa - 0.1 + fp * (bb - aa + 0.2);
 
   float ax = aspect(b0[0].scr_sz.x, b0[0].scr_sz.y);
   float ay = aspect(b0[0].scr_sz.y, b0[0].scr_sz.x);
-  p = (p - b0[0].trans) / (b0[0].scale * float2(ax, ay));
+  pp = (pp - b0[0].trans) / (b0[0].scale * float2(ax, ay));
 
   float4 c = float4(
     (b1[iid].colour >> 24) & 0xFF,
@@ -32,7 +37,7 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   ) / 256.f;
 
   vs_out res;
-  res.pos = float4(p * float2(1, -1), 0.0f, 1.0f);
+  res.pos = float4(pp * float2(1, -1), 0.0f, 1.0f);
   res.colour = c;
   return res;
 }

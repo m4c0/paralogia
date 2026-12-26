@@ -101,10 +101,10 @@ static void _str(void * ptr, int x1, int y1, int x2, int y2) {
 
   sqr_t * s = &g_sqrs[(*i)++];
   s->colour = 0xffffffff;
-  s->from.x = g_glb.mouse.x + 1 + (double)(x1 - 1) / 100.;
-  s->from.y = g_glb.mouse.y + 0 + (double)(y1 - 1) / 100.;
-  s->to.x   = g_glb.mouse.x + 1 + (double)(x2 + 1) / 100.;
-  s->to.y   = g_glb.mouse.y + 0 + (double)(y2 + 1) / 100.;
+  s->from.x = g_glb.mouse.x + 1 + (double)x1 / 100.;
+  s->from.y = g_glb.mouse.y + 0 + (double)y1 / 100.;
+  s->to.x   = g_glb.mouse.x + 1 + (double)x2 / 100.;
+  s->to.y   = g_glb.mouse.y + 0 + (double)y2 / 100.;
 }
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
