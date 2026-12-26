@@ -37,8 +37,17 @@ static inline float clamp(float x, float a, float b) {
 static inline int i2eq(int2 a, int2 b) {
   return a.x == b.x && a.y == b.y;
 }
+static inline int2 i2new(int x, int y) {
+  return (int2) { x, y };
+}
+static inline int2 i2add(int2 a, int2 b) {
+  return (int2) { a.x + b.x, a.y + b.y };
+}
 static inline int2 i2sub(int2 a, int2 b) {
   return (int2) { a.x - b.x, a.y - b.y };
+}
+static inline float2 i2f(int2 i) {
+  return (float2) { i.x, i.y };
 }
 
 static inline brd_t * xy2brd(int x, int y) {
@@ -95,17 +104,14 @@ int g3d_frame(const g3d_frame_t * t) {
   }
 
   int sqr_n = 0;
-  g_sqrs[sqr_n++] = (sqr_t) {
-    .from = { 0, 0 },
-    .to   = { 1, 1 },
-    .colour = 0x445566ff,
-  };
-  g_sqrs[sqr_n++] = (sqr_t) {
-    .from = { 1, 1 },
-    .to   = { 3, 2 },
-    .colour = 0x665544ff,
-  };
-  t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
+  if (p2pce(g_glb.mouse)) {
+    g_sqrs[sqr_n++] = (sqr_t) {
+      .from = i2f(i2add(g_glb.mouse, i2new(1, 0))),
+      .to   = i2f(i2add(g_glb.mouse, i2new(3, 4))),
+      .colour = 0x445566ff,
+    };
+  }
+  if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 
   g_glb.trans.x = clamp(g_glb.trans.x, 0, g_glb.brd_sz.x);
   g_glb.trans.y = clamp(g_glb.trans.y, 0, g_glb.brd_sz.y);
@@ -150,7 +156,7 @@ int g3d_frame(const g3d_frame_t * t) {
     .textures  = (g3d_texture_t *[]) { 0 },
     .instances = sqr_n,
   };
-  t->render(&rnd);
+  if (sqr_n) t->render(&rnd);
 
   return 0;
 }
