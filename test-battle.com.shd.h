@@ -24,11 +24,11 @@ typedef struct pce_s {
   int  order;
 } pce_t;
 typedef struct sqr_s {
-  // TODO: colour, roundness, shadow?
   float2 from;
   float2 to;
+  float2 radius;
   unsigned colour;
-  int pad[3];
+  int pad;
 } sqr_t;
 
 static inline float aspect(float a, float b) {

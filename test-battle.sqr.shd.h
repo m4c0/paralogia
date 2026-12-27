@@ -26,9 +26,9 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   float2 aa = min(p0, p1);
   float2 bb = max(p0, p1);
 
-  float r = 0.1;
+  float2 r = b1[iid].radius - float2(0, 0.0001);
 
-  float2 pp = aa - r + fp * (bb - aa + 2 * r);
+  float2 pp = aa - r.x + fp * (bb - aa + 2 * r.x);
 
   float ax = aspect(b0[0].scr_sz.x, b0[0].scr_sz.y);
   float ay = aspect(b0[0].scr_sz.y, b0[0].scr_sz.x);
@@ -46,7 +46,7 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   res.colour = c;
   res.aabb   = float4(aa, bb);
   res.pp     = pp;
-  res.radius = float2(r, r - 0.0001);
+  res.radius = r;
   return res;
 }
 

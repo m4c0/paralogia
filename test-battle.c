@@ -105,6 +105,7 @@ static void _str(void * ptr, int x1, int y1, int x2, int y2) {
   s->from.y = g_glb.mouse.y + 0 + (double)y1 / 100.;
   s->to.x   = g_glb.mouse.x + 1 + (double)x2 / 100.;
   s->to.y   = g_glb.mouse.y + 0 + (double)y2 / 100.;
+  s->radius.x = s->radius.y = 0.02;
 }
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
