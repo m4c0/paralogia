@@ -14,9 +14,10 @@ typedef enum {
   lid_ally,
   lid_enemy,
   lid_order_number,
+  lid_unknown,
   lid_max,
 } lang_id_t;
-static const char * _[lid_max][g3d_lang_max] = {
+static const char * const k_strings[lid_max][g3d_lang_max] = {
   [lid_ally] = {
     [g3d_lang_en]    = "Ally",
     [g3d_lang_pt_br] = "Aliado",
@@ -29,7 +30,12 @@ static const char * _[lid_max][g3d_lang_max] = {
     [g3d_lang_en]    = "Order: %d",
     [g3d_lang_pt_br] = "Ordem: %d",
   },
+  [lid_unknown] = {
+    [g3d_lang_en]    = "Unknown",
+    [g3d_lang_pt_br] = "Desconhecido",
+  },
 };
+static g3d_lang_t g_lang;
 
 static pce_t g_pces[MAX_PIECES] = {0};
 static unsigned g_pces_n;
@@ -79,7 +85,13 @@ static inline pce_t * p2pce(int2 p) {
   return 0;
 }
 
+static const char * _(lang_id_t l) {
+  return k_strings[l][g_lang];
+}
+
 int g3d_init(const g3d_init_t * t) {
+  g_lang = t->user_language();
+
   if (!(g_ppl_brd = t->new_pipeline(t->ptr, "test-battle.brd", 2, 0))) return 1;
   if (!(g_ppl_mov = t->new_pipeline(t->ptr, "test-battle.mov", 2, 0))) return 1;
   if (!(g_ppl_pce = t->new_pipeline(t->ptr, "test-battle.pce", 2, 0))) return 1;
@@ -170,9 +182,9 @@ static void _draw_strf(int * n, float x, float y, const char * str, ...) {
 }
 static const char * _pce_kind_str(pce_kind_t kind) {
   switch (kind) {
-    case pce_k_ally:  return "Aliado";
-    case pce_k_enemy: return "Inimigo";
-    default: return "Desconhecido";
+    case pce_k_ally:  return _(lid_ally);
+    case pce_k_enemy: return _(lid_enemy);
+    default: return _(lid_unknown);
   }
 }
 int g3d_frame(const g3d_frame_t * t) {
@@ -189,7 +201,7 @@ int g3d_frame(const g3d_frame_t * t) {
     _sqr(&sqr_n, 3.2, 1.2);
 
     _draw_str(&sqr_n, 20, 60, _pce_kind_str(pce->kind));
-    _draw_strf(&sqr_n, 20, 120, "Ordem: %d", pce->order);
+    _draw_strf(&sqr_n, 20, 120, _(lid_order_number), pce->order);
   }
 
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
