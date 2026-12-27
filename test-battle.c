@@ -37,17 +37,8 @@ static inline float clamp(float x, float a, float b) {
 static inline int i2eq(int2 a, int2 b) {
   return a.x == b.x && a.y == b.y;
 }
-static inline int2 i2new(int x, int y) {
-  return (int2) { x, y };
-}
-static inline int2 i2add(int2 a, int2 b) {
-  return (int2) { a.x + b.x, a.y + b.y };
-}
 static inline int2 i2sub(int2 a, int2 b) {
   return (int2) { a.x - b.x, a.y - b.y };
-}
-static inline float2 i2f(int2 i) {
-  return (float2) { i.x, i.y };
 }
 
 static inline brd_t * xy2brd(int x, int y) {
@@ -96,16 +87,44 @@ int g3d_init(const g3d_init_t * t) {
 void g3d_deinit(void) {
 }
 
-static void _str(void * ptr, int x1, int y1, int x2, int y2) {
+#define HX 1.1
+#define HY 0.1
+static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   int * i = ptr;
 
   sqr_t * s = &g_sqrs[(*i)++];
   s->colour = 0xffffffff;
-  s->from.x = g_glb.mouse.x + 1 + (double)x1 / 100.;
-  s->from.y = g_glb.mouse.y + 0 + (double)y1 / 100.;
-  s->to.x   = g_glb.mouse.x + 1 + (double)x2 / 100.;
-  s->to.y   = g_glb.mouse.y + 0 + (double)y2 / 100.;
+  s->from.x = g_glb.mouse.x + HX + (double)x1 / 120.;
+  s->from.y = g_glb.mouse.y + HY + (double)y1 / 120.;
+  s->to.x   = g_glb.mouse.x + HX + (double)x2 / 120.;
+  s->to.y   = g_glb.mouse.y + HY + (double)y2 / 120.;
   s->radius.x = s->radius.y = 0.02;
+}
+static void _sqr(int * n, float w, float h) {
+  float2 from = {
+    g_glb.mouse.x + HX,
+    g_glb.mouse.y + HY,
+  };
+  float2 to = { from.x + w, from.y + h };
+
+  g_sqrs[(*n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x88,
+    .radius = { 0.1, 0 },
+  };
+  g_sqrs[(*n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x667788ff,
+    .radius = { 0.03, 0.03 },
+  };
+  g_sqrs[(*n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x445566ff,
+  };
+
 }
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
@@ -116,16 +135,12 @@ int g3d_frame(const g3d_frame_t * t) {
 
   int sqr_n = 0;
   if (p2pce(g_glb.mouse)) {
-    g_sqrs[sqr_n++] = (sqr_t) {
-      .from = i2f(i2add(g_glb.mouse, i2new(1, 0))),
-      .to   = i2f(i2add(g_glb.mouse, i2new(3, 4))),
-      .colour = 0x445566ff,
-    };
+    _sqr(&sqr_n, 4, 2);
 
     fnt_pen_t pen = {
-      .line = _str,
+      .line = _str_hover_fn,
       .ptr  = &sqr_n,
-      .x    = 10,
+      .x    = 20,
       .y    = 60,
     };
     fnt_layout(&pen, "Teste", -1);
