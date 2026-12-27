@@ -28,7 +28,7 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
 
   vs_out res;
   res.frag_pos = fp * 2 - 1;
-  res.frag_pce = b1[iid].piece;
+  res.frag_pce = b1[iid].kind;
   res.frag_ord = b1[iid].order;
   res.pos = float4(p * float2(1, -1), 0.0f, 1.0f);
   return res;
@@ -74,8 +74,8 @@ fragment fs_out fs_main(vs_out vs IN) {
   float2 p = vs.frag_pos;
   float4 c = float4(0, 0, 0, 0);
   switch (vs.frag_pce) {
-    case 2: c = float4(0.5, 0.5, 0.5, 1 - step(0, length(p) - 0.3)); break;
-    case 3: c = float4(0.8, 0.8, 0.8, 1 - step(0, length(p) - 0.3)); break;
+    case pce_k_ally:  c = float4(0.5, 0.5, 0.5, 1 - step(0, length(p) - 0.3)); break;
+    case pce_k_enemy: c = float4(0.8, 0.8, 0.8, 1 - step(0, length(p) - 0.3)); break;
   }
   c = c_order(c, p, vs.frag_ord);
 

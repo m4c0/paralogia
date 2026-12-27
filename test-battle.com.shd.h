@@ -15,6 +15,7 @@ typedef enum {
   pce_k_wall,
   pce_k_ally,
   pce_k_enemy,
+  pce_k_max,
 } pce_kind_t;
 
 typedef struct brd_s {
@@ -27,7 +28,7 @@ typedef struct mov_s {
 typedef struct pce_s {
   int2 pos;
   int2 target;
-  pce_kind_t piece;
+  pce_kind_t kind;
   int order;
 } pce_t;
 typedef struct sqr_s {

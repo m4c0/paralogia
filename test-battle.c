@@ -285,7 +285,7 @@ void g3d_mouse_down(int x, int y) {
   if (g_glb.pick.x < 0) return;
 
   pce_t * id = p2pce(g_glb.pick);
-  if (id && id->piece == 2) return g3d_mouse_move(x, y);
+  if (id && id->kind == pce_k_ally) return g3d_mouse_move(x, y);
 
   g_glb.pick = (int2){ -1, -1 };
 }
@@ -302,12 +302,12 @@ void g3d_mouse_cancel(int x, int y) {
   cancel();
 }
 
-static void place(int who) {
+static void place(pce_kind_t who) {
   if (g_glb.mouse.x < 0) return;
-  if (who > 3) return;
+  if (who >= pce_k_max) return;
 
   pce_t * m = p2pce(g_glb.mouse);
-  if (who == 0 || who == 1) {
+  if (who == pce_k_none || who == pce_k_wall) {
     if (m) {
       for (; m && m != &g_pces[g_pces_n - 1]; m++) *m = *(m + 1);
       g_pces_n--;
@@ -315,7 +315,7 @@ static void place(int who) {
     *p2brd(g_glb.mouse) = (brd_t){ who };
   } else if (m) {
     m->target = m->pos;
-    m->piece  = who;
+    m->kind   = who;
   } else {
     *p2brd(g_glb.mouse) = (brd_t){ 0 };
 
@@ -326,7 +326,7 @@ static void place(int who) {
     g_pces[g_pces_n] = (pce_t) {
       .pos    = g_glb.mouse,
       .target = g_glb.mouse,
-      .piece  = who,
+      .kind   = who,
       .order  = order,
     };
     g_pces_n++;
