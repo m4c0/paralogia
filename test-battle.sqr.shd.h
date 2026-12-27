@@ -10,6 +10,9 @@ StructuredBuffer<sqr_t> b1 : register(t1);
 struct vs_out {
   float4 pos POS;
   float4 colour LOC(0); 
+  float2 aa LOC(1); 
+  float2 bb LOC(2); 
+  float2 pp LOC(3); 
 };
 struct fs_out {
   float4 colour TGT(0);
@@ -27,7 +30,7 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
 
   float ax = aspect(b0[0].scr_sz.x, b0[0].scr_sz.y);
   float ay = aspect(b0[0].scr_sz.y, b0[0].scr_sz.x);
-  pp = (pp - b0[0].trans) / (b0[0].scale * float2(ax, ay));
+  float2 p = (pp - b0[0].trans) / (b0[0].scale * float2(ax, ay));
 
   float4 c = float4(
     (b1[iid].colour >> 24) & 0xFF,
@@ -37,14 +40,22 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   ) / 256.f;
 
   vs_out res;
-  res.pos = float4(pp * float2(1, -1), 0.0f, 1.0f);
+  res.pos = float4(p * float2(1, -1), 0.0f, 1.0f);
   res.colour = c;
+  res.aa = aa;
+  res.bb = bb;
+  res.pp = pp;
   return res;
 }
 
 fragment fs_out fs_main(vs_out vs IN) {
+  float2 p = vs.pp - (vs.aa + vs.bb) / 2;
+  float2 dd = abs(p) - (vs.bb - vs.aa) / 2;
+  float d = length(max(dd, 0)) + min(max(dd.x, dd.y), 0.);
+  d = smoothstep(0.03, 0.0, d);
+
   fs_out res;
-  res.colour = vs.colour;
+  res.colour = vs.colour * d;
   return res;
 }
 
