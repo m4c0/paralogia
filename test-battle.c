@@ -125,7 +125,7 @@ static void _sqr(int * n, float w, float h) {
     .colour = 0x445566ff,
   };
 }
-static void _draw_str(int * n, const char * str, float x, float y) {
+static void _draw_str(int * n, float x, float y, const char * str) {
   fnt_pen_t pen = {
     .line = _str_hover_fn,
     .ptr  = n,
@@ -154,8 +154,8 @@ int g3d_frame(const g3d_frame_t * t) {
   if (pce) {
     _sqr(&sqr_n, 3.2, 1.2);
 
-    _draw_str(&sqr_n, _pce_kind_str(pce->kind), 20, 60);
-    _draw_str(&sqr_n, "Desconhecido", 20, 120);
+    _draw_str(&sqr_n, 20, 60, _pce_kind_str(pce->kind));
+    _draw_str(&sqr_n, 20, 120, "Desconhecido");
   }
 
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
