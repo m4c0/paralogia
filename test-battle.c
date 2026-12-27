@@ -2,6 +2,8 @@
 #include "g3d.h"
 
 #include <math.h>
+#include <stdarg.h>
+#include <stdio.h>
 
 #include "test-battle.com.shd.h"
 
@@ -134,6 +136,17 @@ static void _draw_str(int * n, float x, float y, const char * str) {
   };
   fnt_layout(&pen, str, -1);
 }
+__attribute__((format(printf, 4, 5)))
+static void _draw_strf(int * n, float x, float y, const char * str, ...) {
+  char buf[128];
+
+  va_list va;
+  va_start(va, str);
+  vsnprintf(buf, sizeof(buf), str, va);
+  va_end(va);
+
+  _draw_str(n, x, y, buf);
+}
 static const char * _pce_kind_str(pce_kind_t kind) {
   switch (kind) {
     case pce_k_ally:  return "Aliado";
@@ -155,7 +168,7 @@ int g3d_frame(const g3d_frame_t * t) {
     _sqr(&sqr_n, 3.2, 1.2);
 
     _draw_str(&sqr_n, 20, 60, _pce_kind_str(pce->kind));
-    _draw_str(&sqr_n, 20, 120, "Desconhecido");
+    _draw_strf(&sqr_n, 20, 120, "Ordem: %d", pce->order);
   }
 
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
