@@ -8,10 +8,10 @@ StructuredBuffer<sqr_t> b1 : register(t1);
 #define B1 B(const device sqr_t * b1)
 
 struct vs_out {
-  float4 pos POS;
+  float4 pos    POS;
   float4 colour LOC(0); 
-  float4 aabb LOC(1); 
-  float2 pp LOC(2); 
+  float4 aabb   LOC(1); 
+  float2 pp     LOC(2); 
 };
 struct fs_out {
   float4 colour TGT(0);
