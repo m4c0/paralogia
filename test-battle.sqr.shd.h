@@ -52,7 +52,7 @@ fragment fs_out fs_main(vs_out vs IN) {
   float2 p = vs.pp - (vs.aa + vs.bb) / 2;
   float2 dd = abs(p) - (vs.bb - vs.aa) / 2;
   float d = length(max(dd, 0)) + min(max(dd.x, dd.y), 0.);
-  d = smoothstep(0.03, 0.0, d);
+  d = smoothstep(0.1, 0.0, d);
 
   fs_out res;
   res.colour = float4(vs.colour.rgb, vs.colour.a * d);
