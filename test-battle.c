@@ -124,7 +124,15 @@ static void _sqr(int * n, float w, float h) {
     .to     = to,
     .colour = 0x445566ff,
   };
-
+}
+static void _draw_str(int * n, const char * str, float x, float y) {
+  fnt_pen_t pen = {
+    .line = _str_hover_fn,
+    .ptr  = n,
+    .x    = x,
+    .y    = y,
+  };
+  fnt_layout(&pen, str, -1);
 }
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
@@ -135,15 +143,9 @@ int g3d_frame(const g3d_frame_t * t) {
 
   int sqr_n = 0;
   if (p2pce(g_glb.mouse)) {
-    _sqr(&sqr_n, 4, 2);
-
-    fnt_pen_t pen = {
-      .line = _str_hover_fn,
-      .ptr  = &sqr_n,
-      .x    = 20,
-      .y    = 60,
-    };
-    fnt_layout(&pen, "Teste", -1);
+    _sqr(&sqr_n, 3, 1.2);
+    _draw_str(&sqr_n, "Teste", 20, 60);
+    _draw_str(&sqr_n, "Otro teste", 20, 120);
   }
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 
