@@ -4,6 +4,7 @@
 typedef enum {
   g3d_lang_en,
   g3d_lang_pt_br,
+  g3d_lang_max,
 } g3d_lang_t;
 
 typedef void g3d_buffer_t;

@@ -10,6 +10,27 @@
 #define MAX_PIECES 20
 #define MAX_QUADS 2000
 
+typedef enum {
+  lid_ally,
+  lid_enemy,
+  lid_order_number,
+  lid_max,
+} lang_id_t;
+static const char * _[lid_max][g3d_lang_max] = {
+  [lid_ally] = {
+    [g3d_lang_en]    = "Ally",
+    [g3d_lang_pt_br] = "Aliado",
+  },
+  [lid_enemy] = {
+    [g3d_lang_en]    = "Enemy",
+    [g3d_lang_pt_br] = "Inimigo",
+  },
+  [lid_order_number] = {
+    [g3d_lang_en]    = "Order: %d",
+    [g3d_lang_pt_br] = "Ordem: %d",
+  },
+};
+
 static pce_t g_pces[MAX_PIECES] = {0};
 static unsigned g_pces_n;
 
