@@ -4,6 +4,17 @@
 #include "g3d.h"
 
 static g3d_lang_t user_language(void) {
+  for (NSString * lang in [NSLocale preferredLanguages]) {
+    if ([lang.lowercaseString isEqualToString:@"pt"] ||
+        [lang.lowercaseString hasPrefix:@"pt-"]) {
+      return g3d_lang_pt_br;
+    }
+    if ([lang.lowercaseString isEqualToString:@"en"] ||
+        [lang.lowercaseString hasPrefix:@"en-"]) {
+      return g3d_lang_en;
+    }
+  }
+
   return g3d_lang_en;
 }
 
