@@ -1,6 +1,11 @@
 #ifndef G3D_H
 #define G3D_H
 
+typedef enum {
+  g3d_lang_en,
+  g3d_lang_pt_br,
+} g3d_lang_t;
+
 typedef void g3d_buffer_t;
 typedef void g3d_pipeline_t;
 typedef void g3d_sampler_t;
@@ -31,6 +36,7 @@ typedef struct g3d_frame_s {
   void (*load_texture)(g3d_texture_t * txt, const void * data, unsigned w, unsigned h);
   void (*load_texture_file)(g3d_texture_t * txt, const char * name, unsigned w, unsigned h);
   void (*render)(const g3d_frame_render_t * t);
+  g3d_lang_t (*user_language)(void);
 } g3d_frame_t;
 int g3d_frame(const g3d_frame_t * t);
 

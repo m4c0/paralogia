@@ -3,6 +3,10 @@
 
 #include "g3d.h"
 
+static g3d_lang_t user_language(void) {
+  return g3d_lang_en;
+}
+
 @interface POCStuff : NSObject
 @property (nonatomic,strong) NSMutableArray * objects;
 @property (nonatomic,strong) id<MTLDevice> device;
@@ -131,6 +135,7 @@ static const void * load_resource(const char * name, const char * ext, unsigned 
     .load_texture      = load_texture,
     .load_texture_file = load_texture_file,
     .render            = render,
+    .user_language     = user_language,
   };
   g3d_frame(&api);
 

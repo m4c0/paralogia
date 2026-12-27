@@ -577,6 +577,11 @@ static void render(const g3d_frame_render_t * t) {
 
   COM(d3d_cmd_list, DrawInstanced, 4, t->instances, 0, 0);
 }
+
+static g3d_lang_t user_language(void) {
+  return g3d_lang_en;
+}
+
 int d3d_frame(void) {
   d3d_wait();
 
@@ -603,6 +608,7 @@ int d3d_frame(void) {
     .load_texture      = load_texture,
     .load_texture_file = load_texture_file,
     .render            = render,
+    .user_language     = user_language,
   };
   g3d_frame(&api);
 
