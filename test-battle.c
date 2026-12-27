@@ -76,12 +76,12 @@ int g3d_init(const g3d_init_t * t) {
   g_buf_sqr = t->new_buffer(t->ptr, sizeof(sqr_t) * MAX_QUADS);
 
   brd_t * brd = g_board;
-  brd[21] = brd[22] = brd[23] = brd[24] = (brd_t){ 1 };
-  brd[41] = brd[61] = brd[64] = (brd_t){ 1 };
+  brd[21] = brd[22] = brd[23] = brd[24] = (brd_t){ pce_k_wall };
+  brd[41] = brd[61] = brd[64] = (brd_t){ pce_k_wall };
 
-  g_pces[0] = (pce_t) { {1,4}, {1,4}, 2, 1 };
-  g_pces[1] = (pce_t) { {4,5}, {4,5}, 2, 2 };
-  g_pces[2] = (pce_t) { {2,2}, {2,2}, 3, 3 };
+  g_pces[0] = (pce_t) { {1,4}, {1,4}, pce_k_ally,  1 };
+  g_pces[1] = (pce_t) { {4,5}, {4,5}, pce_k_ally,  2 };
+  g_pces[2] = (pce_t) { {2,2}, {2,2}, pce_k_enemy, 3 };
   g_pces_n = 3;
 
   return g_ppl_brd ? 0 : 1;
