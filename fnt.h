@@ -283,6 +283,12 @@ static void fnt_9(fnt_pen_t * p) {
   fnt_pen_r(p,  90); fnt_pen_m(p, 10);
 }
 
+static void fnt_colon(fnt_pen_t * p) {
+  F(3); LF(3); LF(3); LF(3);
+  M(-20);
+  LF(3); LF(3); LF(3); LF(3);
+  M(20); LM(10);
+}
 static void fnt_eq(fnt_pen_t * p) {
   fnt_pen_r(p,  90); fnt_pen_m(p, 15);
   fnt_pen_r(p, -90); fnt_pen_f(p, 15);
@@ -784,6 +790,7 @@ static int fnt_layout_strong(fnt_pen_t * p, const char ** str) {
       case '8': fnt_8(p); break;
       case '9': fnt_9(p); break;
 
+      case ':': fnt_colon(p); break;
       case '=': fnt_eq(p); break;
 
       case 'A': fnt_a_uc(p); break;
