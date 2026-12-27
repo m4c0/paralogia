@@ -55,7 +55,7 @@ fragment fs_out fs_main(vs_out vs IN) {
   d = smoothstep(0.03, 0.0, d);
 
   fs_out res;
-  res.colour = vs.colour * d;
+  res.colour = float4(vs.colour.rgb, vs.colour.a * d);
   return res;
 }
 
