@@ -12,6 +12,7 @@ struct vs_out {
   float4 colour LOC(0); 
   float4 aabb   LOC(1); 
   float2 pp     LOC(2); 
+  float2 radius LOC(3);
 };
 struct fs_out {
   float4 colour TGT(0);
@@ -25,7 +26,9 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   float2 aa = min(p0, p1);
   float2 bb = max(p0, p1);
 
-  float2 pp = aa - 0.1 + fp * (bb - aa + 0.2);
+  float r = 0.1;
+
+  float2 pp = aa - r + fp * (bb - aa + 2 * r);
 
   float ax = aspect(b0[0].scr_sz.x, b0[0].scr_sz.y);
   float ay = aspect(b0[0].scr_sz.y, b0[0].scr_sz.x);
@@ -39,10 +42,11 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   ) / 256.f;
 
   vs_out res;
-  res.pos = float4(p * float2(1, -1), 0.0f, 1.0f);
+  res.pos    = float4(p * float2(1, -1), 0.0f, 1.0f);
   res.colour = c;
-  res.aabb = float4(aa, bb);
-  res.pp = pp;
+  res.aabb   = float4(aa, bb);
+  res.pp     = pp;
+  res.radius = float2(r, r - 0.0001);
   return res;
 }
 
@@ -50,7 +54,7 @@ fragment fs_out fs_main(vs_out vs IN) {
   float2 p = vs.pp - (vs.aabb.xy + vs.aabb.zw) / 2;
   float2 dd = abs(p) - (vs.aabb.zw - vs.aabb.xy) / 2;
   float d = length(max(dd, 0)) + min(max(dd.x, dd.y), 0.);
-  d = smoothstep(0.1, 0.0, d);
+  d = smoothstep(vs.radius.x, vs.radius.y, d);
 
   fs_out res;
   res.colour = float4(vs.colour.rgb, vs.colour.a * d);
