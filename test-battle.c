@@ -134,6 +134,13 @@ static void _draw_str(int * n, const char * str, float x, float y) {
   };
   fnt_layout(&pen, str, -1);
 }
+static const char * _pce_kind_str(pce_kind_t kind) {
+  switch (kind) {
+    case pce_k_ally:  return "Aliado";
+    case pce_k_enemy: return "Inimigo";
+    default: return "Desconhecido";
+  }
+}
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
     t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * 20 * 20);
@@ -142,11 +149,15 @@ int g3d_frame(const g3d_frame_t * t) {
   }
 
   int sqr_n = 0;
-  if (p2pce(g_glb.mouse)) {
-    _sqr(&sqr_n, 3, 1.2);
-    _draw_str(&sqr_n, "Teste", 20, 60);
-    _draw_str(&sqr_n, "Otro teste", 20, 120);
+
+  pce_t * pce = p2pce(g_glb.mouse);
+  if (pce) {
+    _sqr(&sqr_n, 3.2, 1.2);
+
+    _draw_str(&sqr_n, _pce_kind_str(pce->kind), 20, 60);
+    _draw_str(&sqr_n, "Desconhecido", 20, 120);
   }
+
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 
   g_glb.trans.x = clamp(g_glb.trans.x, 0, g_glb.brd_sz.x);
