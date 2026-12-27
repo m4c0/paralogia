@@ -293,7 +293,10 @@ void g3d_mouse_move(int x, int y) {
     int ix = g_glb.pick.x + d * sx;
     int iy = g_glb.pick.y + d * sy;
     brd_t * b = xy2brd(ix, iy);
-    if (b->piece) valid = 0; break;
+    if (b->piece) {
+      valid = 0;
+      break;
+    }
   }
 
   if (!valid) {
