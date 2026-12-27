@@ -15,6 +15,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if 1
+#  define DEBUG "-O3"
+#else
+#  if _WIN32
+#    define DEBUG "-gdwarf"
+#  else
+#    define DEBUG
+#  endif
+#endif
+
 static int run(char ** args) {
   assert(args && args[0]);
 
@@ -44,7 +54,7 @@ static int run(char ** args) {
 #elif _WIN32
 static char * dxc(void) {
   char * win_kit_version = getenv("WIN_KIT_VERSION");
-  if (!win_kit_version) return (fprintf(stderr, "missing environment WIN_KIT_VERSION"), NULL);
+  if (!win_kit_version) return (fprintf(stderr, "missing environment WIN_KIT_VERSION"), exit(1), NULL);
 
   char argv0[1024];
   snprintf(argv0, 1024,
@@ -57,6 +67,14 @@ static char * dxc(void) {
   RUN(dxc(), "-D", "HLSL", "-T", "ps_5_0", "-E", "fs_main", x".shd.h", "-Fo", "out/"x".frag.dxil");
 #endif
 
+#define CLANG(...) RUN("clang", "-Wall", DEBUG, __VA_ARGS__)
+
+#ifdef _WIN32
+#  define RC(x) RUN("llvm-rc", "/FO", "out/"x".res", x".rc");
+#else
+#  define RC(x)
+#endif
+
 int main() {
 #ifdef __APPLE__
 #define EXE(x) "out/app.app/Contents/MacOS/"x
@@ -66,11 +84,11 @@ int main() {
   mkdir("out/app.app/Contents/MacOS", 0777);
   mkdir("out/app.app/Contents/Resources", 0777);
 
-  RUN("clang", "-Wall", "-g", "-fmodules", "-c", "-o", "out/app.o", "app-osx.m");
+  CLANG("-fmodules", "-c", "-o", "out/app.o", "app-osx.m");
 #elif _WIN32
 #define EXE(x) "out/"x".exe", "out/"x".res"
   mkdir("out");
-  RUN("clang", "-Wall", "-gdwarf", "-c", "-o", "out/app.o", "app-win.c");
+  CLANG("-c", "-o", "out/app.o", "app-win.c");
 #endif
 
   SHADER("test-battle.brd");
@@ -78,13 +96,11 @@ int main() {
   SHADER("test-battle.pce");
   SHADER("test-battle.sqr");
 
-#if _WIN32
-  RUN("llvm-rc", "/FO", "out/test-battle.res", "test-battle.rc");
-#endif
+  RC("test-battle");
 
-  RUN("clang", "-Wall", "-g", "-c", "-x", "c", "-D", "FNT_IMPLEMENTATION", "-o", "out/fnt.o", "fnt.h");
-  RUN("clang", "-Wall", "-g", "-c", "-o", "out/test-battle.o", "test-battle.c");
-  RUN("clang", "-o", EXE("test-battle"), "out/app.o", "out/fnt.o", "out/test-battle.o");
+  CLANG("-x", "c", "-D", "FNT_IMPLEMENTATION", "-c", "-o", "out/fnt.o", "fnt.h");
+  CLANG("-c", "-o", "out/test-battle.o", "test-battle.c");
+  CLANG("-o", EXE("test-battle"), "out/app.o", "out/fnt.o", "out/test-battle.o");
   return 0;
 }
 
