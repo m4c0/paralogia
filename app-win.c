@@ -579,6 +579,17 @@ static void render(const g3d_frame_render_t * t) {
 }
 
 static g3d_lang_t user_language(void) {
+  wchar_t buf[256]; // Windows' limit is LOCALE_NAME_MAX_LENGTH (85)
+
+  ULONG langs;
+  ULONG bufsz = 256;
+  if (!GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &langs, buf, &bufsz)) return g3d_lang_en;
+
+  for (wchar_t * lang = buf; *lang; lang += wcslen(lang) + 1) {
+    if (_wcsnicmp(lang, L"pt", 2) == 0 && (lang[2] == L'-' || !lang[2])) return g3d_lang_pt_br;
+    if (_wcsnicmp(lang, L"en", 2) == 0 && (lang[2] == L'-' || !lang[2])) return g3d_lang_en;
+  }
+
   return g3d_lang_en;
 }
 
