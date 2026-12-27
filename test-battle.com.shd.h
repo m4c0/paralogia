@@ -35,7 +35,7 @@ typedef struct sqr_s {
   float2 from;
   float2 to;
   float2 radius;
-  unsigned colour;
+  unsigned int colour;
   int pad;
 } sqr_t;
 
