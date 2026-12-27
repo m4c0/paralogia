@@ -126,6 +126,7 @@ static const void * load_resource(const char * name, const char * ext, unsigned 
     .new_sampler   = new_sampler,
     .new_texture   = new_texture,
     .load_resource = load_resource,
+    .user_language = user_language,
   };
   if (g3d_init(&api)) return nil;
 
@@ -146,7 +147,6 @@ static const void * load_resource(const char * name, const char * ext, unsigned 
     .load_texture      = load_texture,
     .load_texture_file = load_texture_file,
     .render            = render,
-    .user_language     = user_language,
   };
   g3d_frame(&api);
 

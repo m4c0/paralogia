@@ -19,6 +19,7 @@ typedef struct g3d_init_s {
   g3d_texture_t * (*new_texture)(void * ptr, int w, int h);
   g3d_pipeline_t * (*new_pipeline)(void * ptr, const char * shader, unsigned bufs, unsigned txts);
   const void * (*load_resource)(const char * name, const char * ext, unsigned * sz);
+  g3d_lang_t (*user_language)(void);
 } g3d_init_t;
 int g3d_init(const g3d_init_t * t);
 void g3d_deinit(void);
@@ -37,7 +38,6 @@ typedef struct g3d_frame_s {
   void (*load_texture)(g3d_texture_t * txt, const void * data, unsigned w, unsigned h);
   void (*load_texture_file)(g3d_texture_t * txt, const char * name, unsigned w, unsigned h);
   void (*render)(const g3d_frame_render_t * t);
-  g3d_lang_t (*user_language)(void);
 } g3d_frame_t;
 int g3d_frame(const g3d_frame_t * t);
 
