@@ -14,6 +14,7 @@ typedef enum {
   lid_ally,
   lid_enemy,
   lid_order_number,
+  lid_play,
   lid_unknown,
   lid_max,
 } lang_id_t;
@@ -29,6 +30,10 @@ static const char * const k_strings[lid_max][g3d_lang_max] = {
   [lid_order_number] = {
     [g3d_lang_en]    = "Order: %d",
     [g3d_lang_pt_br] = "Ordem: %d",
+  },
+  [lid_play] = {
+    [g3d_lang_en]    = "Play Turn",
+    [g3d_lang_pt_br] = "Rodar Turno",
   },
   [lid_unknown] = {
     [g3d_lang_en]    = "Unknown",
