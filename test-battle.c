@@ -192,13 +192,7 @@ static const char * _pce_kind_str(pce_kind_t kind) {
     default: return _(lid_unknown);
   }
 }
-int g3d_frame(const g3d_frame_t * t) {
-  if (!g_board_loaded) {
-    t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * 20 * 20);
-    t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
-    g_board_loaded = 1;
-  }
-
+static int _draw_hovers(const g3d_frame_t * t) {
   int sqr_n = 0;
 
   pce_t * pce = p2pce(g_glb.mouse);
@@ -211,10 +205,21 @@ int g3d_frame(const g3d_frame_t * t) {
 
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
 
+  return sqr_n;
+}
+int g3d_frame(const g3d_frame_t * t) {
+  if (!g_board_loaded) {
+    t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * 20 * 20);
+    t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
+    g_board_loaded = 1;
+  }
+
   g_glb.trans.x = clamp(g_glb.trans.x, 0, g_glb.brd_sz.x);
   g_glb.trans.y = clamp(g_glb.trans.y, 0, g_glb.brd_sz.y);
 
   t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
+
+  int sqr_n = _draw_hovers(t);
 
   g3d_frame_render_t rnd = {
     .ptr       = t->ptr,
