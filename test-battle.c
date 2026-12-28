@@ -146,32 +146,6 @@ static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   s->radius.x = s->radius.y = 0.02;
 }
 
-static void _btn(_gui_t * p) {
-  float2 from = { 0, 0 };
-  float2 to = { 10, 10 };
-
-  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
-    .from   = from,
-    .to     = to,
-    .colour = 0x88,
-    .radius = { 0.1, 0 },
-    .flags  = 1,
-  };
-  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
-    .from   = from,
-    .to     = to,
-    .colour = 0x667788ff,
-    .radius = { 0.03, 0.03 },
-    .flags  = 1,
-  };
-  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
-    .from   = from,
-    .to     = to,
-    .colour = 0x445566ff,
-    .flags  = 1,
-  };
-}
-
 static void _sqr_hover(_gui_t * p, float w, float h) {
   float2 from = {
     g_glb.mouse.x + HX,
@@ -216,6 +190,32 @@ static void _draw_strf(fnt_pen_fn_t fp, _gui_t * n, float x, float y, const char
   va_end(va);
 
   _draw_str(fp, n, x, y, buf);
+}
+
+static void _btn(_gui_t * p) {
+  float2 from = { -30, 240 };
+  float2 to = { 30, 280 };
+
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x88,
+    .radius = { 0.1, 0 },
+    .flags  = 1,
+  };
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x667788ff,
+    .radius = { 0.03, 0.03 },
+    .flags  = 1,
+  };
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x445566ff,
+    .flags  = 1,
+  };
 }
 
 static const char * _pce_kind_str(pce_kind_t kind) {
