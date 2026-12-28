@@ -129,10 +129,13 @@ void g3d_deinit(void) {
 
 #define HX 1.1
 #define HY 0.1
+typedef struct {
+  int * sqr_n;
+} _gui_t;
 static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
-  int * i = ptr;
+  _gui_t * p = ptr;
 
-  sqr_t * s = &g_sqrs[(*i)++];
+  sqr_t * s = &g_sqrs[(*p->sqr_n)++];
   s->colour = 0xffffffff;
   s->from.x = g_glb.mouse.x + HX + (double)x1 / 120.;
   s->from.y = g_glb.mouse.y + HY + (double)y1 / 120.;
@@ -140,32 +143,32 @@ static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   s->to.y   = g_glb.mouse.y + HY + (double)y2 / 120.;
   s->radius.x = s->radius.y = 0.02;
 }
-static void _sqr(int * n, float w, float h) {
+static void _sqr(_gui_t * p, float w, float h) {
   float2 from = {
     g_glb.mouse.x + HX,
     g_glb.mouse.y + HY,
   };
   float2 to = { from.x + w, from.y + h };
 
-  g_sqrs[(*n)++] = (sqr_t) {
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
     .to     = to,
     .colour = 0x88,
     .radius = { 0.1, 0 },
   };
-  g_sqrs[(*n)++] = (sqr_t) {
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
     .to     = to,
     .colour = 0x667788ff,
     .radius = { 0.03, 0.03 },
   };
-  g_sqrs[(*n)++] = (sqr_t) {
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
     .to     = to,
     .colour = 0x445566ff,
   };
 }
-static void _draw_str(int * n, float x, float y, const char * str) {
+static void _draw_str(_gui_t * n, float x, float y, const char * str) {
   fnt_pen_t pen = {
     .line = _str_hover_fn,
     .ptr  = n,
@@ -175,7 +178,7 @@ static void _draw_str(int * n, float x, float y, const char * str) {
   fnt_layout(&pen, str, -1);
 }
 __attribute__((format(printf, 4, 5)))
-static void _draw_strf(int * n, float x, float y, const char * str, ...) {
+static void _draw_strf(_gui_t * n, float x, float y, const char * str, ...) {
   char buf[128];
 
   va_list va;
@@ -194,13 +197,16 @@ static const char * _pce_kind_str(pce_kind_t kind) {
 }
 static int _draw_hovers(const g3d_frame_t * t) {
   int sqr_n = 0;
+  _gui_t gui = {
+    .sqr_n = &sqr_n,
+  };
 
   pce_t * pce = p2pce(g_glb.mouse);
   if (pce) {
-    _sqr(&sqr_n, 3.2, 1.2);
+    _sqr(&gui, 3.2, 1.2);
 
-    _draw_str(&sqr_n, 20, 60, _pce_kind_str(pce->kind));
-    _draw_strf(&sqr_n, 20, 120, _(lid_order_number), pce->order);
+    _draw_str(&gui, 20, 60, _pce_kind_str(pce->kind));
+    _draw_strf(&gui, 20, 120, _(lid_order_number), pce->order);
   }
 
   if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
