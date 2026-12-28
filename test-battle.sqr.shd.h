@@ -32,7 +32,10 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
 
   float ax = aspect(b0[0].scr_sz.x, b0[0].scr_sz.y);
   float ay = aspect(b0[0].scr_sz.y, b0[0].scr_sz.x);
-  float2 p = (pp - b0[0].trans) / (b0[0].scale * float2(ax, ay));
+  float2 a = float2(ax, ay);
+  float2 p = (b1[iid].flags & 1)
+    ? pp / (300 * a)
+    : (pp - b0[0].trans) / (b0[0].scale * a);
 
   float4 c = float4(
     (b1[iid].colour >> 24) & 0xFF,

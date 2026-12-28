@@ -146,6 +146,32 @@ static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   s->radius.x = s->radius.y = 0.02;
 }
 
+static void _btn(_gui_t * p) {
+  float2 from = { 0, 0 };
+  float2 to = { 10, 10 };
+
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x88,
+    .radius = { 0.1, 0 },
+    .flags  = 1,
+  };
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x667788ff,
+    .radius = { 0.03, 0.03 },
+    .flags  = 1,
+  };
+  g_sqrs[(*p->sqr_n)++] = (sqr_t) {
+    .from   = from,
+    .to     = to,
+    .colour = 0x445566ff,
+    .flags  = 1,
+  };
+}
+
 static void _sqr_hover(_gui_t * p, float w, float h) {
   float2 from = {
     g_glb.mouse.x + HX,
@@ -204,6 +230,8 @@ static int _draw_hovers(const g3d_frame_t * t) {
   _gui_t gui = {
     .sqr_n = &sqr_n,
   };
+
+  _btn(&gui);
 
   pce_t * pce = p2pce(g_glb.mouse);
   if (pce) {
