@@ -14,7 +14,7 @@ typedef enum {
   lid_ally,
   lid_enemy,
   lid_order_number,
-  lid_play,
+  lid_play_turn,
   lid_unknown,
   lid_max,
 } lang_id_t;
@@ -31,7 +31,7 @@ static const char * const k_strings[lid_max][g3d_lang_max] = {
     [g3d_lang_en]    = "Order: %d",
     [g3d_lang_pt_br] = "Ordem: %d",
   },
-  [lid_play] = {
+  [lid_play_turn] = {
     [g3d_lang_en]    = "Play Turn",
     [g3d_lang_pt_br] = "Rodar Turno",
   },
@@ -192,9 +192,22 @@ static void _draw_strf(fnt_pen_fn_t fp, _gui_t * n, float x, float y, const char
   _draw_str(fp, n, x, y, buf);
 }
 
+static void _str_button_fn(void * ptr, int x1, int y1, int x2, int y2) {
+  _gui_t * p = ptr;
+
+  sqr_t * s = &g_sqrs[(*p->sqr_n)++];
+  s->flags  = 1;
+  s->colour = 0xffffffff;
+  s->from.x = (double)x1 / 2.;
+  s->from.y = (double)y1 / 2.;
+  s->to.x   = (double)x2 / 2.;
+  s->to.y   = (double)y2 / 2.;
+  s->radius.x = s->radius.y = 1;
+}
 static void _btn(_gui_t * p) {
-  float2 from = { -30, 240 };
-  float2 to = { 30, 280 };
+  // TODO: center string and set size based on string
+  float2 from = { -70, 240 };
+  float2 to = { 70, 280 };
 
   g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
@@ -216,6 +229,8 @@ static void _btn(_gui_t * p) {
     .colour = 0x445566ff,
     .flags  = 1,
   };
+
+  _draw_str(_str_button_fn, p, -60 * 2, 270 * 2, _(lid_play_turn));
 }
 
 static const char * _pce_kind_str(pce_kind_t kind) {
