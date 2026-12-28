@@ -36,7 +36,7 @@ typedef struct sqr_s {
   float2 to;
   float2 radius;
   unsigned int colour;
-  int pad;
+  unsigned int flags;
 } sqr_t;
 
 static inline float aspect(float a, float b) {

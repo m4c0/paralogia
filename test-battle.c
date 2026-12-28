@@ -131,7 +131,9 @@ void g3d_deinit(void) {
 #define HY 0.1
 typedef struct {
   int * sqr_n;
+  unsigned flags;
 } _gui_t;
+
 static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   _gui_t * p = ptr;
 
@@ -143,7 +145,8 @@ static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   s->to.y   = g_glb.mouse.y + HY + (double)y2 / 120.;
   s->radius.x = s->radius.y = 0.02;
 }
-static void _sqr(_gui_t * p, float w, float h) {
+
+static void _sqr_hover(_gui_t * p, float w, float h) {
   float2 from = {
     g_glb.mouse.x + HX,
     g_glb.mouse.y + HY,
@@ -168,17 +171,17 @@ static void _sqr(_gui_t * p, float w, float h) {
     .colour = 0x445566ff,
   };
 }
-static void _draw_str(_gui_t * n, float x, float y, const char * str) {
+static void _draw_str(fnt_pen_fn_t fp, _gui_t * n, float x, float y, const char * str) {
   fnt_pen_t pen = {
-    .line = _str_hover_fn,
+    .line = fp,
     .ptr  = n,
     .x    = x,
     .y    = y,
   };
   fnt_layout(&pen, str, -1);
 }
-__attribute__((format(printf, 4, 5)))
-static void _draw_strf(_gui_t * n, float x, float y, const char * str, ...) {
+__attribute__((format(printf, 5, 6)))
+static void _draw_strf(fnt_pen_fn_t fp, _gui_t * n, float x, float y, const char * str, ...) {
   char buf[128];
 
   va_list va;
@@ -186,8 +189,9 @@ static void _draw_strf(_gui_t * n, float x, float y, const char * str, ...) {
   vsnprintf(buf, sizeof(buf), str, va);
   va_end(va);
 
-  _draw_str(n, x, y, buf);
+  _draw_str(fp, n, x, y, buf);
 }
+
 static const char * _pce_kind_str(pce_kind_t kind) {
   switch (kind) {
     case pce_k_ally:  return _(lid_ally);
@@ -203,14 +207,13 @@ static int _draw_hovers(const g3d_frame_t * t) {
 
   pce_t * pce = p2pce(g_glb.mouse);
   if (pce) {
-    _sqr(&gui, 3.2, 1.2);
+    _sqr_hover(&gui, 3.2, 1.2);
 
-    _draw_str(&gui, 20, 60, _pce_kind_str(pce->kind));
-    _draw_strf(&gui, 20, 120, _(lid_order_number), pce->order);
+    _draw_str(_str_hover_fn, &gui, 20, 60, _pce_kind_str(pce->kind));
+    _draw_strf(_str_hover_fn, &gui, 20, 120, _(lid_order_number), pce->order);
   }
 
-  if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
-
+  t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
   return sqr_n;
 }
 int g3d_frame(const g3d_frame_t * t) {
@@ -265,7 +268,7 @@ int g3d_frame(const g3d_frame_t * t) {
     .textures  = (g3d_texture_t *[]) { 0 },
     .instances = sqr_n,
   };
-  if (sqr_n) t->render(&rnd);
+  t->render(&rnd);
 
   return 0;
 }
