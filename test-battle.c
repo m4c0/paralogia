@@ -48,6 +48,7 @@ static unsigned g_pces_n;
 static sqr_t g_sqrs[MAX_QUADS] = {0};
 
 static glb_t g_glb;
+static float2 g_scr_mouse;
 
 static brd_t g_board[20 * 20] = {0};
 static int g_board_loaded;
@@ -206,9 +207,17 @@ static void _str_button_fn(void * ptr, int x1, int y1, int x2, int y2) {
   s->radius.x = s->radius.y = 1;
 }
 static void _btn(_gui_t * p) {
+  float mx = 300 * aspect(g_glb.scr_sz.x, g_glb.scr_sz.y) * (2 * g_scr_mouse.x / g_glb.scr_sz.x - 1);
+  float my = 300 * aspect(g_glb.scr_sz.y, g_glb.scr_sz.x) * (2 * g_scr_mouse.y / g_glb.scr_sz.y - 1);
+
   // TODO: center string and set size based on string
   float2 from = { -70, 240 };
   float2 to = { 70, 280 };
+
+  // TODO: disable picking when UI element is active
+  int hover =
+    from.x < mx && mx < to.x &&
+    from.y < my && my < to.y;
 
   g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
@@ -220,14 +229,14 @@ static void _btn(_gui_t * p) {
   g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
     .to     = to,
-    .colour = 0x667788ff,
+    .colour = hover ? 0x8899aaff : 0x667788ff,
     .radius = { 0.03, 0.03 },
     .flags  = 1,
   };
   g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
     .to     = to,
-    .colour = 0x445566ff,
+    .colour = hover ? 0x667788ff : 0x445566ff,
     .flags  = 1,
   };
 
@@ -339,6 +348,7 @@ static inline int abs(int n) { return n > 0 ? n : -n; }
 static inline int sign(int n) { return n < 0 ? -1 : n > 0 ? 1 : 0; }
 void g3d_mouse_move(int x, int y) {
   float2 p = { x, y };
+  g_scr_mouse = p;
   g_glb.mouse = frag_scr_id(p);
   if (g_glb.pick.x < 0) return;
   if (g_glb.mouse.x < 0) return;
