@@ -138,6 +138,7 @@ static void _str_hover_fn(void * ptr, int x1, int y1, int x2, int y2) {
   _gui_t * p = ptr;
 
   sqr_t * s = &g_sqrs[(*p->sqr_n)++];
+  s->flags  = 0;
   s->colour = 0xffffffff;
   s->from.x = g_glb.mouse.x + HX + (double)x1 / 120.;
   s->from.y = g_glb.mouse.y + HY + (double)y1 / 120.;
@@ -246,7 +247,9 @@ static int _draw_hovers(const g3d_frame_t * t) {
     .sqr_n = &sqr_n,
   };
 
-  _btn(&gui);
+  if (g_glb.pick.x < 0) {
+    _btn(&gui);
+  }
 
   pce_t * pce = p2pce(g_glb.mouse);
   if (pce) {
@@ -256,7 +259,7 @@ static int _draw_hovers(const g3d_frame_t * t) {
     _draw_strf(_str_hover_fn, &gui, 20, 120, _(lid_order_number), pce->order);
   }
 
-  t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
+  if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
   return sqr_n;
 }
 int g3d_frame(const g3d_frame_t * t) {
@@ -311,7 +314,7 @@ int g3d_frame(const g3d_frame_t * t) {
     .textures  = (g3d_texture_t *[]) { 0 },
     .instances = sqr_n,
   };
-  t->render(&rnd);
+  if (sqr_n) t->render(&rnd);
 
   return 0;
 }
