@@ -91,6 +91,9 @@ static inline pce_t * p2pce(int2 p) {
   return 0;
 }
 
+static void play_turn() {
+}
+
 static const char * _(lang_id_t l) {
   return k_strings[l][g_lang];
 }
@@ -472,6 +475,7 @@ static void place(pce_kind_t who) {
 void g3d_key(g3d_key_t key, int down) {
   if (key == g3d_key_cancel) cancel();
   if (down && key >= g3d_key_0 && key <= g3d_key_9) place(key - g3d_key_0);
+  if (down && key >= g3d_key_action) play_turn(); 
 }
 
 void g3d_scroll(float x, float y) {
