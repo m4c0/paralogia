@@ -9,6 +9,7 @@
 
 #define MAX_PIECES 20
 #define MAX_QUADS 2000
+#define NIL (int2){ -1, -1 }
 
 typedef enum {
   lid_ally,
@@ -108,8 +109,8 @@ int g3d_init(const g3d_init_t * t) {
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
   g_glb.brd_sz = (int2){ 20, 20 };
-  g_glb.mouse = (int2){ -1, -1 };
-  g_glb.pick = (int2){ -1, -1 };
+  g_glb.mouse = NIL;
+  g_glb.pick  = NIL;
   g_glb.scale = 6;
   g_glb.trans = (float2){ 3, 3 };
 
@@ -344,7 +345,7 @@ static inline int2 frag_scr_id(float2 p) {
   return res;
 }
 static void cancel() {
-  g_glb.pick = (int2){ -1, -1 };
+  g_glb.pick = NIL;
 }
 
 static inline int abs(int n) { return n > 0 ? n : -n; }
@@ -361,7 +362,7 @@ void g3d_mouse_move(int x, int y) {
   int sx = sign(dx);
   int sy = sign(dy);
   if (sx && sy) {
-    g_glb.mouse = (int2){ -1, -1 };
+    g_glb.mouse = NIL;
     return;
   }
 
@@ -411,7 +412,7 @@ void g3d_mouse_move(int x, int y) {
   }
 
   if (!valid) {
-    g_glb.mouse = (int2){ -1, -1 };
+    g_glb.mouse = NIL;
     return;
   }
 }
@@ -425,7 +426,7 @@ void g3d_mouse_down(int x, int y) {
   pce_t * id = p2pce(g_glb.pick);
   if (id && id->kind == pce_k_ally) return g3d_mouse_move(x, y);
 
-  g_glb.pick = (int2){ -1, -1 };
+  g_glb.pick = NIL;
 }
 void g3d_mouse_up(int x, int y) {
   if (g_glb.pick.x < 0 || g_glb.mouse.x < 0) return cancel();
