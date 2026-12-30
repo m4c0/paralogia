@@ -217,6 +217,7 @@ static void _draw_strf(fnt_pen_fn_t fp, _gui_t * n, float x, float y, const char
   _draw_str(fp, n, x, y, buf);
 }
 
+static int g_gui_hover = 0;
 static void _str_button_fn(void * ptr, int x1, int y1, int x2, int y2) {
   _gui_t * p = ptr;
 
@@ -241,6 +242,7 @@ static void _btn(_gui_t * p) {
   int hover =
     from.x < mx && mx < to.x &&
     from.y < my && my < to.y;
+  g_gui_hover = hover ? 1 : 0;
 
   g_sqrs[(*p->sqr_n)++] = (sqr_t) {
     .from   = from,
@@ -372,6 +374,11 @@ static inline int sign(int n) { return n < 0 ? -1 : n > 0 ? 1 : 0; }
 void g3d_mouse_move(int x, int y) {
   float2 p = { x, y };
   g_scr_mouse = p;
+  if (g_gui_hover) {
+    g_glb.mouse = (int2){ -1, -1 };
+    return;
+  }
+
   g_glb.mouse = frag_scr_id(p);
   if (g_glb.pick.x < 0) return;
   if (g_glb.mouse.x < 0) return;
