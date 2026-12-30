@@ -92,7 +92,26 @@ static inline pce_t * p2pce(int2 p) {
   return 0;
 }
 
+static int _pce_comp(const void * a, const void * b) {
+  const pce_t * aa = a;
+  const pce_t * bb = b;
+  if (aa->order < bb->order) return -1;
+  if (aa->order > bb->order) return +1;
+  return 0;
+}
 static void play_turn() {
+  // TODO: clear UI state
+  g_board_loaded = 0;
+  g_glb.pick = NIL;
+  g_glb.mouse = NIL;
+
+  qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
+
+  // TODO: animate
+  for (int i = 0; i < g_pces_n; i++) {
+    pce_t * pce = &g_pces[i];
+    pce->pos = pce->target;
+  }
 }
 
 static const char * _(lang_id_t l) {
