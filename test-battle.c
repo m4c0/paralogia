@@ -1,5 +1,6 @@
 #include "fnt.h"
 #include "g3d.h"
+#include "tim.h"
 
 #include <math.h>
 #include <stdarg.h>
@@ -55,6 +56,8 @@ static float2 g_scr_mouse;
 static brd_t g_board[20 * 20] = {0};
 static int g_board_loaded;
 
+static tim_t g_play_turn_tim;
+
 static g3d_buffer_t * g_buf_brd;
 static g3d_buffer_t * g_buf_glb;
 static g3d_buffer_t * g_buf_pce;
@@ -64,6 +67,11 @@ static g3d_pipeline_t * g_ppl_brd;
 static g3d_pipeline_t * g_ppl_mov;
 static g3d_pipeline_t * g_ppl_pce;
 static g3d_pipeline_t * g_ppl_sqr;
+
+static inline int _is_playturn(void) { return g_play_turn_tim.tv_sec; }
+
+// static inline int abs(int n) { return n > 0 ? n : -n; }
+static inline int sign(int n) { return n < 0 ? -1 : n > 0 ? 1 : 0; }
 
 static inline float clamp(float x, float a, float b) {
   if (x < a) return a;
@@ -100,26 +108,27 @@ static int _pce_comp(const void * a, const void * b) {
   if (aa->order > bb->order) return +1;
   return 0;
 }
-static void play_turn() {
-  // TODO: clear UI state
-  g_board_loaded = 0;
-  g_glb.pick = NIL;
-  g_glb.mouse = NIL;
-
-  qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
-
-  // TODO: animate
+static void _run_play_turn(void) {
+  int finished = 1;
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * pce = &g_pces[i];
 
     switch (pce->kind) {
-      case pce_k_ally:
-        pce->pos = pce->target;
+      default: break;
+
+      case pce_k_ally: {
+        int dx = sign(pce->target.x - pce->pos.x);
+        int dy = sign(pce->target.y - pce->pos.y);
+        if (dx || dy) finished = 0;
+
+        pce->pos.x += dx;
+        pce->pos.y += dy;
         break;
-      case pce_k_enemy:
-        break;
+      }
     }
   }
+
+  if (finished) g_play_turn_tim = (tim_t){0};
 }
 
 static const char * _(lang_id_t l) {
@@ -305,6 +314,11 @@ static int _draw_hovers(const g3d_frame_t * t) {
   return sqr_n;
 }
 int g3d_frame(const g3d_frame_t * t) {
+  if (_is_playturn()) {
+    _run_play_turn();
+    t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
+  }
+
   if (!g_board_loaded) {
     t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * 20 * 20);
     t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
@@ -377,9 +391,9 @@ static void cancel() {
   g_glb.pick = NIL;
 }
 
-// static inline int abs(int n) { return n > 0 ? n : -n; }
-static inline int sign(int n) { return n < 0 ? -1 : n > 0 ? 1 : 0; }
 void g3d_mouse_move(int x, int y) {
+  if (_is_playturn()) return;
+
   float2 p = { x, y };
   g_scr_mouse = p;
   if (g_gui_hover) {
@@ -451,6 +465,8 @@ void g3d_mouse_move(int x, int y) {
   }
 }
 void g3d_mouse_down(int x, int y) {
+  if (_is_playturn()) return;
+
   g3d_mouse_move(x, y);
 
   float2 p = { x, y };
@@ -463,6 +479,8 @@ void g3d_mouse_down(int x, int y) {
   g_glb.pick = NIL;
 }
 void g3d_mouse_up(int x, int y) {
+  if (_is_playturn()) return;
+
   if (g_glb.pick.x < 0 || g_glb.mouse.x < 0) return cancel();
 
   pce_t * pick = p2pce(g_glb.pick);
@@ -472,6 +490,8 @@ void g3d_mouse_up(int x, int y) {
   cancel();
 }
 void g3d_mouse_cancel(int x, int y) {
+  if (_is_playturn()) return;
+
   cancel();
 }
 
@@ -507,18 +527,34 @@ static void place(pce_kind_t who) {
 
   g_board_loaded = 0;
 }
+static void play_turn(void) {
+  // TODO: clear UI state
+  g_board_loaded = 0;
+  g_glb.pick = NIL;
+  g_glb.mouse = NIL;
+
+  qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
+
+  tim_delta(&g_play_turn_tim);
+}
 void g3d_key(g3d_key_t key, int down) {
+  if (_is_playturn()) return;
+
   if (key == g3d_key_cancel) cancel();
   if (down && key >= g3d_key_0 && key <= g3d_key_9) place(key - g3d_key_0);
   if (down && key >= g3d_key_action) play_turn(); 
 }
 
 void g3d_scroll(float x, float y) {
+  if (_is_playturn()) return;
+
   g_glb.trans.x = g_glb.trans.x - g_glb.scale * x / g_glb.scr_sz.x;
   g_glb.trans.y = g_glb.trans.y - g_glb.scale * y / g_glb.scr_sz.y;
 }
 
 void g3d_zoom(float z) {
+  if (_is_playturn()) return;
+
   // TODO: zoom centered by mouse hover
   float s = g_glb.scale - z;
   g_glb.scale = clamp(s, 2, 12);

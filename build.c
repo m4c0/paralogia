@@ -99,8 +99,9 @@ int main() {
   RC("test-battle");
 
   CLANG("-x", "c", "-D", "FNT_IMPLEMENTATION", "-c", "-o", "out/fnt.o", "fnt.h");
+  CLANG("-x", "c", "-D", "TIM_IMPLEMENTATION", "-c", "-o", "out/tim.o", "tim.h");
   CLANG("-c", "-o", "out/test-battle.o", "test-battle.c");
-  CLANG("-o", EXE("test-battle"), "out/app.o", "out/fnt.o", "out/test-battle.o");
+  CLANG("-o", EXE("test-battle"), "out/app.o", "out/fnt.o", "out/test-battle.o", "out/tim.o");
   return 0;
 }
 
