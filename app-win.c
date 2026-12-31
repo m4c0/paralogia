@@ -704,8 +704,10 @@ static LRESULT window_proc(HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param) 
         case VK_RIGHT:  g3d_key(g3d_key_right,  state); break;
         case VK_UP:     g3d_key(g3d_key_up,     state); break;
         case VK_DOWN:   g3d_key(g3d_key_down,   state); break;
-        case VK_SPACE:  g3d_key(g3d_key_action, state); break;
+
+        case VK_RETURN: g3d_key(g3d_key_action, state); break;
         case VK_ESCAPE: g3d_key(g3d_key_cancel, state); break;
+        case VK_SPACE:  g3d_key(g3d_key_action, state); break;
 
         default: {
           if (wp >= 0x30 && wp <= 0x39) g3d_key(g3d_key_0 + (wp - 0x30), state);
