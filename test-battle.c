@@ -328,8 +328,6 @@ int g3d_frame(const g3d_frame_t * t) {
   g_brd_trans.x = clamp(g_brd_trans.x, 0, g_glb.brd_sz.x);
   g_brd_trans.y = clamp(g_brd_trans.y, 0, g_glb.brd_sz.y);
 
-  t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
-
   int sqr_n = 0;
 
   if (_is_playturn()) {
@@ -342,6 +340,9 @@ int g3d_frame(const g3d_frame_t * t) {
     sqr_n = _draw_hovers(t);
     if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
   }
+
+  t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
+
 
   g3d_frame_render_t rnd = {
     .ptr       = t->ptr,
