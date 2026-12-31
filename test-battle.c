@@ -57,6 +57,7 @@ static float2 g_scr_mouse;
 static float2 g_brd_trans;
 static float  g_brd_scale;
 
+static int g_gui_active = 0;
 static int g_gui_hover = 0;
 static int g_mouse1 = 0;
 
@@ -178,6 +179,17 @@ int g3d_init(const g3d_init_t * t) {
 void g3d_deinit(void) {
 }
 
+static void play_turn(void) {
+  // TODO: clear UI state
+  g_board_loaded = 0;
+  g_glb.pick = NIL;
+  g_glb.mouse = NIL;
+
+  qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
+
+  tim_reset(&g_play_turn_tim);
+}
+
 #define HX 1.1
 #define HY 0.1
 
@@ -255,7 +267,7 @@ static void _str_button_fn(void * ptr, int x1, int y1, int x2, int y2) {
     .radius.y = 1,
   });
 }
-static void _hud(void) {
+static int _hud(void) {
   float mx = 300 * aspect(g_glb.scr_sz.x, g_glb.scr_sz.y) * (2 * g_scr_mouse.x / g_glb.scr_sz.x - 1);
   float my = 300 * aspect(g_glb.scr_sz.y, g_glb.scr_sz.x) * (2 * g_scr_mouse.y / g_glb.scr_sz.y - 1);
 
@@ -269,28 +281,38 @@ static void _hud(void) {
     from.y < my && my < to.y;
   g_gui_hover = hover ? 1 : 0;
 
+  if (g_mouse1 && g_gui_hover) {
+    g_gui_active = 1;
+  }
+  if (!g_mouse1 && g_gui_active) {
+    g_gui_active = 0;
+    if (g_gui_hover) play_turn();
+  }
+
   _sqr_push((sqr_t) {
     .from   = from,
     .to     = to,
     .colour = 0x88,
-    .radius = { 0.1, 0 },
+    .radius = { 10, 0 },
     .flags  = 1,
   });
   _sqr_push((sqr_t) {
     .from   = from,
     .to     = to,
-    .colour = hover ? 0x8899aaff : 0x667788ff,
-    .radius = { 0.03, 0.03 },
+    .colour = hover ? g_gui_active ? 0xffffffff : 0x8899aaff : 0x667788ff,
+    .radius = { 2, 2 },
     .flags  = 1,
   });
   _sqr_push((sqr_t) {
     .from   = from,
     .to     = to,
-    .colour = hover ? 0x667788ff : 0x445566ff,
+    .colour = hover ? g_gui_active ? 0x8899aaff : 0x667788ff : 0x445566ff,
     .flags  = 1,
   });
 
   _draw_str(_str_button_fn, -60 * 2, 270 * 2, _(lid_play_turn));
+  
+  return g_gui_hover != 0;
 }
 
 static const char * _pce_kind_str(pce_kind_t kind) {
@@ -300,14 +322,12 @@ static const char * _pce_kind_str(pce_kind_t kind) {
     default: return _(lid_unknown);
   }
 }
-static void _layout_gui(void) {
+static int _layout_gui(void) {
   g_sqrn = 0;
 
-  if (_is_playturn()) return;
-
-  if (g_glb.pick.x < 0) {
-    _hud();
-  }
+  if (_is_playturn()) return 0;
+  
+  if (g_glb.pick.x < 0 && _hud()) return 1;
 
   pce_t * pce = p2pce(g_glb.mouse);
   if (pce) {
@@ -316,6 +336,8 @@ static void _layout_gui(void) {
     _draw_str(_str_hover_fn, 20, 60, _pce_kind_str(pce->kind));
     _draw_strf(_str_hover_fn, 20, 120, _(lid_order_number), pce->order);
   }
+  
+  return 0;
 }
 
 int g3d_frame(const g3d_frame_t * t) {
@@ -402,19 +424,18 @@ static void cancel() {
   g_mouse1 = 0;
 }
 
-void g3d_mouse_move(int x, int y) {
-  if (_is_playturn()) return;
-
+int _mouse_move(int x, int y) {
   float2 p = { x, y };
   g_scr_mouse = p;
-  if (g_gui_hover) {
-    g_glb.mouse = (int2){ -1, -1 };
-    return;
+  g_glb.mouse = frag_scr_id(p);
+
+  if (_layout_gui()) {
+    g_glb.mouse = NIL;
+    return 1;
   }
 
-  g_glb.mouse = frag_scr_id(p);
-  if (g_glb.pick.x < 0) return;
-  if (g_glb.mouse.x < 0) return;
+  if (g_glb.pick.x < 0) return 0;
+  if (g_glb.mouse.x < 0) return 0;
 
   int dx = g_glb.mouse.x - g_glb.pick.x;
   int dy = g_glb.mouse.y - g_glb.pick.y;
@@ -422,7 +443,7 @@ void g3d_mouse_move(int x, int y) {
   int sy = sign(dy);
   if (sx && sy) {
     g_glb.mouse = NIL;
-    return;
+    return 0;
   }
 
   int valid = 1;
@@ -470,20 +491,20 @@ void g3d_mouse_move(int x, int y) {
     }
   }
 
-  if (!valid) {
-    g_glb.mouse = NIL;
-    return;
-  }
+  if (!valid) g_glb.mouse = NIL;
+
+  return 0;
+}
+void g3d_mouse_move(int x, int y) {
+  if (_is_playturn()) return;
+
+  _mouse_move(x, y);
 }
 void g3d_mouse_down(int x, int y) {
   if (_is_playturn()) return;
 
-  g3d_mouse_move(x, y);
-
-  if (g_gui_hover) {
-    g_mouse1 = 1;
-    return;
-  }
+  g_mouse1 = 1;
+  if (_mouse_move(x, y)) return;
 
   float2 p = { x, y };
   g_glb.pick = frag_scr_id(p);
@@ -496,6 +517,9 @@ void g3d_mouse_down(int x, int y) {
 }
 void g3d_mouse_up(int x, int y) {
   if (_is_playturn()) return;
+
+  g_mouse1 = 0;
+  if (_mouse_move(x, y)) return cancel();
 
   if (g_glb.pick.x < 0 || g_glb.mouse.x < 0) return cancel();
 
@@ -542,16 +566,6 @@ static void place(pce_kind_t who) {
   }
 
   g_board_loaded = 0;
-}
-static void play_turn(void) {
-  // TODO: clear UI state
-  g_board_loaded = 0;
-  g_glb.pick = NIL;
-  g_glb.mouse = NIL;
-
-  qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
-
-  tim_reset(&g_play_turn_tim);
 }
 void g3d_key(g3d_key_t key, int down) {
   if (_is_playturn()) return;
