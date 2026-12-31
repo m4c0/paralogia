@@ -312,7 +312,6 @@ static int _draw_hovers(const g3d_frame_t * t) {
     _draw_strf(_str_hover_fn, &gui, 20, 120, _(lid_order_number), pce->order);
   }
 
-  if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
   return sqr_n;
 }
 int g3d_frame(const g3d_frame_t * t) {
@@ -334,6 +333,7 @@ int g3d_frame(const g3d_frame_t * t) {
     t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
   } else {
     sqr_n = _draw_hovers(t);
+    if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
   }
 
   g3d_frame_render_t rnd = {
