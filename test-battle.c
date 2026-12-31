@@ -53,6 +53,9 @@ static sqr_t g_sqrs[MAX_QUADS] = {0};
 static glb_t g_glb;
 static float2 g_scr_mouse;
 
+static float2 g_brd_trans;
+static float  g_brd_scale;
+
 static brd_t g_board[20 * 20] = {0};
 static int g_board_loaded;
 
@@ -122,8 +125,9 @@ static void _run_play_turn(void) {
         int dy = sign(pce->target.y - pce->pos.y);
         if (!dx && !dy) break;
 
-        pce->pos.x += dx;
-        pce->pos.y += dy;
+        g_glb.trans.x = (pce->pos.x += dx) + 0.5;
+        g_glb.trans.y = (pce->pos.y += dy) + 0.5;
+        g_glb.scale = 2;
         tim_reset(&g_play_turn_tim);
         return;
       }
@@ -149,8 +153,8 @@ int g3d_init(const g3d_init_t * t) {
   g_glb.brd_sz = (int2){ 20, 20 };
   g_glb.mouse = NIL;
   g_glb.pick  = NIL;
-  g_glb.scale = 6;
-  g_glb.trans = (float2){ 3, 3 };
+  g_brd_scale = 6;
+  g_brd_trans = (float2){ 3, 3 };
 
   g_buf_brd = t->new_buffer(t->ptr, sizeof(brd_t) * 20 * 20);
   g_buf_pce = t->new_buffer(t->ptr, sizeof(pce_t) * MAX_PIECES);
@@ -321,8 +325,8 @@ int g3d_frame(const g3d_frame_t * t) {
     g_board_loaded = 1;
   }
 
-  g_glb.trans.x = clamp(g_glb.trans.x, 0, g_glb.brd_sz.x);
-  g_glb.trans.y = clamp(g_glb.trans.y, 0, g_glb.brd_sz.y);
+  g_brd_trans.x = clamp(g_brd_trans.x, 0, g_glb.brd_sz.x);
+  g_brd_trans.y = clamp(g_brd_trans.y, 0, g_glb.brd_sz.y);
 
   t->load_buffer(g_buf_glb, &g_glb, sizeof(glb_t));
 
@@ -332,6 +336,9 @@ int g3d_frame(const g3d_frame_t * t) {
     _run_play_turn();
     t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
   } else {
+    g_glb.scale = g_brd_scale;
+    g_glb.trans = g_brd_trans;
+
     sqr_n = _draw_hovers(t);
     if (sqr_n) t->load_buffer(g_buf_sqr, g_sqrs, sizeof(sqr_t) * MAX_QUADS);
   }
@@ -552,14 +559,14 @@ void g3d_key(g3d_key_t key, int down) {
 void g3d_scroll(float x, float y) {
   if (_is_playturn()) return;
 
-  g_glb.trans.x = g_glb.trans.x - g_glb.scale * x / g_glb.scr_sz.x;
-  g_glb.trans.y = g_glb.trans.y - g_glb.scale * y / g_glb.scr_sz.y;
+  g_brd_trans.x = g_brd_trans.x - g_brd_scale * x / g_glb.scr_sz.x;
+  g_brd_trans.y = g_brd_trans.y - g_brd_scale * y / g_glb.scr_sz.y;
 }
 
 void g3d_zoom(float z) {
   if (_is_playturn()) return;
 
   // TODO: zoom centered by mouse hover
-  float s = g_glb.scale - z;
-  g_glb.scale = clamp(s, 2, 12);
+  float s = g_brd_scale - z;
+  g_brd_scale = clamp(s, 2, 12);
 }
