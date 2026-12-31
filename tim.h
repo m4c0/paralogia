@@ -6,14 +6,8 @@ typedef struct {
   long long tv_usec;
 } tim_t;
 
-/// Returns the seconds elapsed since the first call. The first call records
-/// the current time and returns 0.0; later calls return the time elapsed
-/// since that first call.
-float tim_now(void);
-/// Records the current time into `t` and returns 0.0 when `t->tv_sec` is 0
-/// (first call). Later calls update `t` and return the seconds elapsed
-/// since the previous call.
-float tim_delta(tim_t * t);
+void tim_reset(tim_t * t);
+[[nodiscard]] float tim_delta(tim_t * t);
 
 #ifdef TIM_IMPLEMENTATION
 
@@ -25,9 +19,7 @@ float tim_delta(tim_t * t);
 #  include <sys/time.h>
 #endif
 
-static tim_t _tim;
-
-static void tim_gettime(tim_t * t) {
+void tim_reset(tim_t * t) {
 #ifdef _WIN32
   SYSTEMTIME st; GetSystemTime(&st);
 
@@ -50,29 +42,16 @@ static void tim_gettime(tim_t * t) {
 #endif
 }
 
-float tim_now(void) {
-  if (_tim.tv_sec == 0) {
-    tim_gettime(&_tim);
+float tim_delta(tim_t * t) {
+  if (t->tv_sec == 0) {
+    tim_reset(t);
     return 0.0;
   }
 
   tim_t now;
-  tim_gettime(&now);
-  float secs  = (now.tv_sec  - _tim.tv_sec );
-  float usecs = (now.tv_usec - _tim.tv_usec);
-  return secs + usecs / 1000000.f;
-}
-
-float tim_delta(tim_t * t) {
-  if (t->tv_sec == 0) {
-    tim_gettime(t);
-    return 0.0;
-  }
-
-  tim_t old = *t;
-  tim_gettime(t);
-  float secs  = (t->tv_sec  - old.tv_sec );
-  float usecs = (t->tv_usec - old.tv_usec);
+  tim_reset(&now);
+  float secs  = (now.tv_sec  - t->tv_sec );
+  float usecs = (now.tv_usec - t->tv_usec);
   return secs + usecs / 1000000.f;
 }
 

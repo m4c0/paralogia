@@ -109,7 +109,8 @@ static int _pce_comp(const void * a, const void * b) {
   return 0;
 }
 static void _run_play_turn(void) {
-  int finished = 1;
+  if (tim_delta(&g_play_turn_tim) < 0.4) return;
+
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * pce = &g_pces[i];
 
@@ -119,16 +120,17 @@ static void _run_play_turn(void) {
       case pce_k_ally: {
         int dx = sign(pce->target.x - pce->pos.x);
         int dy = sign(pce->target.y - pce->pos.y);
-        if (dx || dy) finished = 0;
+        if (!dx && !dy) break;
 
         pce->pos.x += dx;
         pce->pos.y += dy;
-        break;
+        tim_reset(&g_play_turn_tim);
+        return;
       }
     }
   }
 
-  if (finished) g_play_turn_tim = (tim_t){0};
+  g_play_turn_tim = (tim_t){0};
 }
 
 static const char * _(lang_id_t l) {
@@ -535,7 +537,7 @@ static void play_turn(void) {
 
   qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
 
-  tim_delta(&g_play_turn_tim);
+  tim_reset(&g_play_turn_tim);
 }
 void g3d_key(g3d_key_t key, int down) {
   if (_is_playturn()) return;
