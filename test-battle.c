@@ -558,7 +558,7 @@ void g3d_key(g3d_key_t key, int down) {
 
   if (key == g3d_key_cancel) cancel();
   if (down && key >= g3d_key_0 && key <= g3d_key_9) place(key - g3d_key_0);
-  if (down && key >= g3d_key_action) play_turn(); 
+  if (down && key == g3d_key_action) play_turn(); 
 }
 
 void g3d_scroll(float x, float y) {
