@@ -111,7 +111,14 @@ static void play_turn() {
   // TODO: animate
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * pce = &g_pces[i];
-    pce->pos = pce->target;
+
+    switch (pce->kind) {
+      case pce_k_ally:
+        pce->pos = pce->target;
+        break;
+      case pce_k_enemy:
+        break;
+    }
   }
 }
 
