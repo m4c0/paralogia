@@ -57,6 +57,9 @@ static float2 g_scr_mouse;
 static float2 g_brd_trans;
 static float  g_brd_scale;
 
+static int g_gui_hover = 0;
+static int g_mouse1 = 0;
+
 static brd_t g_board[20 * 20] = {0};
 static int g_board_loaded;
 
@@ -240,7 +243,6 @@ static void _draw_strf(fnt_pen_fn_t fp, float x, float y, const char * str, ...)
   _draw_str(fp, x, y, buf);
 }
 
-static int g_gui_hover = 0;
 static void _str_button_fn(void * ptr, int x1, int y1, int x2, int y2) {
   _sqr_push((sqr_t) {
     .flags    = 1,
@@ -396,6 +398,8 @@ static inline int2 frag_scr_id(float2 p) {
 }
 static void cancel() {
   g_glb.pick = NIL;
+  g_gui_hover = 0;
+  g_mouse1 = 0;
 }
 
 void g3d_mouse_move(int x, int y) {
@@ -475,6 +479,11 @@ void g3d_mouse_down(int x, int y) {
   if (_is_playturn()) return;
 
   g3d_mouse_move(x, y);
+
+  if (g_gui_hover) {
+    g_mouse1 = 1;
+    return;
+  }
 
   float2 p = { x, y };
   g_glb.pick = frag_scr_id(p);
