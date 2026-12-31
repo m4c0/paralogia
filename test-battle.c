@@ -377,7 +377,7 @@ static void cancel() {
   g_glb.pick = NIL;
 }
 
-static inline int abs(int n) { return n > 0 ? n : -n; }
+// static inline int abs(int n) { return n > 0 ? n : -n; }
 static inline int sign(int n) { return n < 0 ? -1 : n > 0 ? 1 : 0; }
 void g3d_mouse_move(int x, int y) {
   float2 p = { x, y };
