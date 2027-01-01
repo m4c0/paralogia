@@ -453,6 +453,8 @@ static int _eai_qpop(void) {
   _eai_qhead++;
   return res;
 }
+static void _eai_check_dir(int p, int dx, int dy) {
+}
 static void _update_enemy(pce_t * e) {
   for (int i = 0; i < BOARD_CELLS; i++) {
     _eai_dist[i] = BOARD_CELLS; // max distance
@@ -475,7 +477,18 @@ static void _update_enemy(pce_t * e) {
 
   while (_eai_qhead != _eai_qtail) {
     int p = _eai_qpop();
+    _eai_check_dir(p,  0,  1);
+    _eai_check_dir(p,  0, -1);
+    _eai_check_dir(p,  1,  0);
+    _eai_check_dir(p, -1,  0);
   }
+
+  int pe = p2idx(e->pos);
+  if (_eai_dist[pe] == BOARD_CELLS) return;
+
+  int te = _eai_target[pe];
+  e->target.x = te % BOARD_SIZE;
+  e->target.y = te / BOARD_SIZE;
   
   // Add some A* logic. Rough sketch:
   //
