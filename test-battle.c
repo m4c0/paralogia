@@ -137,14 +137,27 @@ static void _run_play_turn(void) {
     switch (pce->kind) {
       default: break;
 
-      case pce_k_enemy: // TODO: kill allies
+      case pce_k_enemy:
       case pce_k_ally: {
         int dx = sign(pce->target.x - pce->pos.x);
         int dy = sign(pce->target.y - pce->pos.y);
         if (!dx && !dy) break;
 
-        g_glb.trans.x = (pce->pos.x += dx) + 0.5;
-        g_glb.trans.y = (pce->pos.y += dy) + 0.5;
+        int2 p = pce->pos;
+        p.x += dx;
+        p.y += dy;
+        pce_t * o = p2pce(p);
+        if (o) {
+          // TODO: death animation
+          // TODO: update indices
+          *o = g_pces[--g_pces_n];
+          qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
+          return;
+        }
+
+        pce->pos = p;
+        g_glb.trans.x = pce->pos.x + 0.5;
+        g_glb.trans.y = pce->pos.y + 0.5;
         g_glb.scale = 2;
         tim_reset(&g_play_turn_tim);
         return;
