@@ -475,10 +475,17 @@ static void _eai_check_dir(int i, int dx, int dy) {
     p.y += dy; if (p.y < 0 || p.y >= BOARD_SIZE) return;
     if (p2brd(p)->piece != pce_k_none) return;
 
-    pce_t * o = p2pce(p);
     // TODO: attack allies
-    // TODO: take order in consideration
-    if (o && o->order != _eai_eorder) return;
+
+    for (int j = 0; j < g_pces_n; j++) {
+      pce_t * pce = &g_pces[j];
+      if (pce->order == _eai_eorder) continue;
+
+      int2 pp = pce->order < _eai_eorder ? pce->target : pce->pos;
+      if (p.x != pp.x || p.y != pp.y) continue;
+
+      return;
+    }
 
     int pi = p2idx(p);
     if (_eai_dist[pi] < EAI_MAX_DIST) continue;
