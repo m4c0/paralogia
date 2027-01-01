@@ -119,6 +119,8 @@ static int _pce_comp(const void * a, const void * b) {
 static void _run_play_turn(void) {
   if (tim_delta(&g_play_turn_tim) < 0.4) return;
 
+  // TODO: first tick must show piece before move
+
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * pce = &g_pces[i];
 
