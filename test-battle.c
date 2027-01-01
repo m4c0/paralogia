@@ -61,6 +61,7 @@ static int g_gui_active = 0;
 static int g_gui_hover = 0;
 static int g_mouse1 = 0;
 
+// 20x20 is a temp value. Final board might be larger
 static brd_t g_board[20 * 20] = {0};
 static int g_board_loaded;
 
@@ -127,6 +128,7 @@ static void _run_play_turn(void) {
     switch (pce->kind) {
       default: break;
 
+      case pce_k_enemy: // TODO: kill allies
       case pce_k_ally: {
         int dx = sign(pce->target.x - pce->pos.x);
         int dy = sign(pce->target.y - pce->pos.y);
@@ -426,6 +428,26 @@ static void cancel() {
   g_mouse1 = 0;
 }
 
+static void _update_enemies() {
+  // Add some A* logic. Rough sketch:
+  //
+  // for each cell c: dist[c] = INF, first[c] = NIL
+  //
+  // queue = empty
+  //
+  // for each ally a: dist[a] = 0; queue.push(a)
+  //
+  // while queue not empty:
+  //   c = queue.pop()
+  //   for each neighbor n of c (4-dir, in bounds, not wall, not piece):
+  //     if dist[n] == INF:
+  //       dist[n] = dist[c] + 1
+  //       first[n] = (c is an ally) ? n : first[c]
+  //       queue.push(n)
+  //
+  // then for enemy at e: if dist[e] != INF, move toward first[e]
+}
+
 int _mouse_move(int x, int y) {
   float2 p = { x, y };
   g_scr_mouse = p;
@@ -495,6 +517,9 @@ int _mouse_move(int x, int y) {
 
   if (!valid) g_glb.mouse = NIL;
 
+  // TODO: consider if this should be on mouse_up instead
+  _update_enemies();
+
   return 0;
 }
 void g3d_mouse_move(int x, int y) {
@@ -537,6 +562,7 @@ void g3d_mouse_cancel(int x, int y) {
   cancel();
 }
 
+// Temp dev hack to allow testing battles in different states.
 static void place(pce_kind_t who) {
   if (g_glb.mouse.x < 0) return;
   if (who >= pce_k_max) return;
