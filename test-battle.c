@@ -437,6 +437,7 @@ static void cancel() {
   g_mouse1 = 0;
 }
 
+#define EAI_MAX_DIST BOARD_CELLS
 static int _eai_dist[BOARD_CELLS];
 static int _eai_target[BOARD_CELLS];
 static int _eai_q[BOARD_CELLS];
@@ -453,11 +454,29 @@ static int _eai_qpop(void) {
   _eai_qhead++;
   return res;
 }
-static void _eai_check_dir(int p, int dx, int dy) {
+static void _eai_check_dir(int i, int dx, int dy) {
+  int2 p = { i % BOARD_SIZE, i / BOARD_SIZE };
+  while (1) {
+    p.x += dx; if (p.x < 0 || p.x >= BOARD_SIZE) return;
+    p.y += dy; if (p.y < 0 || p.y >= BOARD_SIZE) return;
+    if (p2brd(p)->piece != pce_k_none) return;
+
+    pce_t * o = p2pce(p);
+    // TODO: attack allies
+    // TODO: take order in consideration
+    if (o) return;
+
+    int pi = p2idx(p);
+    if (_eai_dist[pi] < EAI_MAX_DIST) continue;
+
+    _eai_dist[pi] = _eai_dist[i] + 1;
+    _eai_target[pi] = i;
+    _eai_qpush(pi);
+  }
 }
 static void _update_enemy(pce_t * e) {
   for (int i = 0; i < BOARD_CELLS; i++) {
-    _eai_dist[i] = BOARD_CELLS; // max distance
+    _eai_dist[i] = EAI_MAX_DIST;
     _eai_target[i] = -1;
     _eai_q[i] = 0;
   }
@@ -484,7 +503,7 @@ static void _update_enemy(pce_t * e) {
   }
 
   int pe = p2idx(e->pos);
-  if (_eai_dist[pe] == BOARD_CELLS) return;
+  if (_eai_dist[pe] == EAI_MAX_DIST) return;
 
   int te = _eai_target[pe];
   e->target.x = te % BOARD_SIZE;
