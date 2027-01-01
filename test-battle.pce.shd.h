@@ -70,6 +70,7 @@ static inline float4 c_order(float4 c, float2 p, uint order) {
   order /= 10; if (order > 0) c = c_order_digit(c, p, 2, order % 10);
   return c;
 }
+// TODO: some highlight for pieces that will be dead next turn
 fragment fs_out fs_main(vs_out vs IN) {
   float2 p = vs.frag_pos;
   float4 c = float4(0, 0, 0, 0);
