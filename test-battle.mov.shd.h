@@ -43,11 +43,16 @@ vertex vs_out vs_main(B0 B1 uint vid VID, uint iid IID) {
   return res;
 }
 
+static inline float4 c_cross(float4 c, float2 pp, int2 p1) {
+  float2 p = abs(pp - float2(p1) - 0.5);
+  float d = length(p - min(p.x + p.y, 0.5) * 0.5) - 0.05;
+  return mix(c, float4(0.5, 0, 0, 1.0), 1 - step(0, d));
+}
 fragment fs_out fs_main(vs_out vs IN) {
   float4 c = float4(0, 0, 0, 0);
   c = c_movement(c, vs.pp, vs.p0, vs.p1);
 
-  if (vs.flg) c = float4(1, 1, 1, 1);
+  if (vs.flg) c = c_cross(c, vs.pp, vs.p1);
 
   fs_out res;
   res.colour = c;

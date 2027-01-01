@@ -63,7 +63,6 @@ static inline float2 frag_pos(float2 p, glb_t glb) {
 
 // TODO: different color for mouse over
 // TODO: different color for enemies
-// TODO: different shape for kills
 static inline float4 c_movement(float4 c, float2 p, int2 from, int2 to) {
   if (all(to == from)) return c;
   if (any(from < 0) || any(to < 0)) return c;
