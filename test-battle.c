@@ -443,6 +443,7 @@ static int _eai_target[BOARD_CELLS];
 static int _eai_q[BOARD_CELLS];
 static int _eai_qhead;
 static int _eai_qtail;
+static int _eai_eorder;
 static void _eai_qpush(int p) {
   int i = _eai_qtail % BOARD_CELLS;
   _eai_q[i] = p;
@@ -464,7 +465,7 @@ static void _eai_check_dir(int i, int dx, int dy) {
     pce_t * o = p2pce(p);
     // TODO: attack allies
     // TODO: take order in consideration
-    if (o) return;
+    if (o && o->order != _eai_eorder) return;
 
     int pi = p2idx(p);
     if (_eai_dist[pi] < EAI_MAX_DIST) continue;
@@ -482,6 +483,7 @@ static void _update_enemy(pce_t * e) {
   }
 
   _eai_qhead = _eai_qtail = 0;
+  _eai_eorder = e->order;
 
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * a = &g_pces[i];
@@ -533,7 +535,7 @@ static void _update_enemy(pce_t * e) {
 static void _update_enemies(void) {
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * e = &g_pces[i];
-    if (e->kind != pce_k_ally) continue;
+    if (e->kind != pce_k_enemy) continue;
     _update_enemy(e);
   }
 }
