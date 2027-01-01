@@ -98,8 +98,14 @@ static inline int2 i2sub(int2 a, int2 b) {
   return (int2) { a.x - b.x, a.y - b.y };
 }
 
+static inline int xy2idx(int x, int y) {
+  return x + g_glb.brd_sz.x * y;
+}
+static inline int p2idx(int2 p) {
+  return xy2idx(p.x, p.y);
+}
 static inline brd_t * xy2brd(int x, int y) {
-  return g_board + x + g_glb.brd_sz.x * y;
+  return g_board + xy2idx(x, y);
 }
 static inline brd_t * p2brd(int2 p) {
   return xy2brd(p.x, p.y);
@@ -431,7 +437,46 @@ static void cancel() {
   g_mouse1 = 0;
 }
 
-static void _update_enemies() {
+static int _eai_dist[BOARD_CELLS];
+static int _eai_target[BOARD_CELLS];
+static int _eai_q[BOARD_CELLS];
+static int _eai_qhead;
+static int _eai_qtail;
+static void _eai_qpush(int p) {
+  int i = _eai_qtail % BOARD_CELLS;
+  _eai_q[i] = p;
+  _eai_qtail++;
+}
+static int _eai_qpop(void) {
+  int i = _eai_qhead % BOARD_CELLS;
+  int res = _eai_q[i];
+  _eai_qhead++;
+  return res;
+}
+static void _update_enemy(pce_t * e) {
+  for (int i = 0; i < BOARD_CELLS; i++) {
+    _eai_dist[i] = BOARD_CELLS; // max distance
+    _eai_target[i] = -1;
+    _eai_q[i] = 0;
+  }
+
+  _eai_qhead = _eai_qtail = 0;
+
+  for (int i = 0; i < g_pces_n; i++) {
+    pce_t * a = &g_pces[i];
+    if (a->kind != pce_k_ally) continue;
+
+    int2 pos = a->order < e->order ? a->pos : a->target;
+    int p = p2idx(pos);
+
+    _eai_dist[p] = 0;
+    _eai_qpush(p);
+  }
+
+  while (_eai_qhead != _eai_qtail) {
+    int p = _eai_qpop();
+  }
+  
   // Add some A* logic. Rough sketch:
   //
   // for each cell c: dist[c] = INF, first[c] = NIL
@@ -442,13 +487,23 @@ static void _update_enemies() {
   //
   // while queue not empty:
   //   c = queue.pop()
-  //   for each neighbor n of c (4-dir, in bounds, not wall, not piece):
-  //     if dist[n] == INF:
-  //       dist[n] = dist[c] + 1
-  //       first[n] = (c is an ally) ? n : first[c]
-  //       queue.push(n)
+  //   for each direction d in (N,S,E,W):
+  //     n = c + d
+  //     while n in bounds and not wall and not piece:
+  //       if dist[n] == INF:
+  //         dist[n] = dist[c] + 1
+  //         dir[n]  = (c is an ally) ? d : dir[c]
+  //         queue.push(n)
+  //       n = n + d          # keep scanning past visited cells
   //
-  // then for enemy at e: if dist[e] != INF, move toward first[e]
+  // # enemy at e: if dist[e] != INF, slide one step along dir[e]
+}
+static void _update_enemies(void) {
+  for (int i = 0; i < g_pces_n; i++) {
+    pce_t * e = &g_pces[i];
+    if (e->kind != pce_k_ally) continue;
+    _update_enemy(e);
+  }
 }
 
 int _mouse_move(int x, int y) {
