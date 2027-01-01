@@ -530,27 +530,6 @@ static void _update_enemy(pce_t * e) {
   int te = _eai_target[pe];
   e->target.x = te % BOARD_SIZE;
   e->target.y = te / BOARD_SIZE;
-  
-  // Add some A* logic. Rough sketch:
-  //
-  // for each cell c: dist[c] = INF, first[c] = NIL
-  //
-  // queue = empty
-  //
-  // for each ally a: dist[a] = 0; queue.push(a)
-  //
-  // while queue not empty:
-  //   c = queue.pop()
-  //   for each direction d in (N,S,E,W):
-  //     n = c + d
-  //     while n in bounds and not wall and not piece:
-  //       if dist[n] == INF:
-  //         dist[n] = dist[c] + 1
-  //         dir[n]  = (c is an ally) ? d : dir[c]
-  //         queue.push(n)
-  //       n = n + d          # keep scanning past visited cells
-  //
-  // # enemy at e: if dist[e] != INF, slide one step along dir[e]
 }
 static void _update_enemies(void) {
   for (int i = 0; i < g_pces_n; i++) {
