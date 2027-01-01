@@ -12,6 +12,9 @@
 #define MAX_PIECES 20
 #define MAX_QUADS 2000
 #define NIL (int2){ -1, -1 }
+#define BOARD_SIZE 20
+
+#define BOARD_CELLS (BOARD_SIZE * BOARD_SIZE)
 
 typedef enum {
   lid_ally,
@@ -62,7 +65,7 @@ static int g_gui_hover = 0;
 static int g_mouse1 = 0;
 
 // 20x20 is a temp value. Final board might be larger
-static brd_t g_board[20 * 20] = {0};
+static brd_t g_board[BOARD_CELLS] = {0};
 static int g_board_loaded;
 
 static tim_t g_play_turn_tim;
@@ -159,13 +162,13 @@ int g3d_init(const g3d_init_t * t) {
   if (!(g_ppl_sqr = t->new_pipeline(t->ptr, "test-battle.sqr", 2, 0))) return 1;
 
   g_buf_glb = t->new_buffer(t->ptr, sizeof(glb_t));
-  g_glb.brd_sz = (int2){ 20, 20 };
+  g_glb.brd_sz = (int2){ BOARD_SIZE, BOARD_SIZE };
   g_glb.mouse = NIL;
   g_glb.pick  = NIL;
   g_brd_scale = 6;
   g_brd_trans = (float2){ 3, 3 };
 
-  g_buf_brd = t->new_buffer(t->ptr, sizeof(brd_t) * 20 * 20);
+  g_buf_brd = t->new_buffer(t->ptr, sizeof(brd_t) * BOARD_CELLS);
   g_buf_pce = t->new_buffer(t->ptr, sizeof(pce_t) * MAX_PIECES);
   g_buf_sqr = t->new_buffer(t->ptr, sizeof(sqr_t) * MAX_QUADS);
 
@@ -346,7 +349,7 @@ static int _layout_gui(void) {
 
 int g3d_frame(const g3d_frame_t * t) {
   if (!g_board_loaded) {
-    t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * 20 * 20);
+    t->load_buffer(g_buf_brd, g_board, sizeof(brd_t) * BOARD_CELLS);
     t->load_buffer(g_buf_pce, g_pces, sizeof(pce_t) * MAX_PIECES);
     g_board_loaded = 1;
   }
