@@ -489,7 +489,7 @@ static void _update_enemy(pce_t * e) {
     pce_t * a = &g_pces[i];
     if (a->kind != pce_k_ally) continue;
 
-    int2 pos = a->order < e->order ? a->pos : a->target;
+    int2 pos = a->order > e->order ? a->pos : a->target;
     int p = p2idx(pos);
 
     _eai_dist[p] = 0;
@@ -609,9 +609,6 @@ int _mouse_move(int x, int y) {
 
   if (!valid) g_glb.mouse = NIL;
 
-  // TODO: consider if this should be on mouse_up instead
-  _update_enemies();
-
   return 0;
 }
 void g3d_mouse_move(int x, int y) {
@@ -645,6 +642,8 @@ void g3d_mouse_up(int x, int y) {
   pce_t * pick = p2pce(g_glb.pick);
   pick->target = g_glb.mouse;
   g_board_loaded = 0;
+
+  _update_enemies();
 
   cancel();
 }
