@@ -35,6 +35,8 @@ typedef struct pce_s {
   int2 target;
   pce_kind_t kind;
   int order;
+  int flags;
+  int pad;
 } pce_t;
 typedef struct sqr_s {
   float2 from;

@@ -530,8 +530,18 @@ static void _update_enemy(pce_t * e) {
   int te = _eai_target[pe];
   e->target.x = te % BOARD_SIZE;
   e->target.y = te / BOARD_SIZE;
+
+  for (int i = 0; i < g_pces_n; i++) {
+    pce_t * a = &g_pces[i];
+    if (a->kind != pce_k_ally) continue;
+
+    int2 pos = a->order > e->order ? a->pos : a->target;
+    if (i2eq(pos, e->target)) a->flags |= 1;
+  }
 }
 static void _update_enemies(void) {
+  for (int i = 0; i < g_pces_n; i++) g_pces[i].flags &= ~1;
+
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * e = &g_pces[i];
     if (e->kind != pce_k_enemy) continue;
