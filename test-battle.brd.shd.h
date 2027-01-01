@@ -54,8 +54,8 @@ static inline float3 c_inside(B1 float3 c, float2 p, glb_t vsin) {
   if (all(id == vsin.pick)) c = c_pick(c, uv);
 
   uint i = id.y * uint(vsin.brd_sz.x) + id.x;
-  switch (b1[i].piece) {
-    case pce_k_wall: c = 0.3; break;
+  switch (b1[i].kind) {
+    case brd_k_wall: c = 0.3; break;
     default: break;
   }
 

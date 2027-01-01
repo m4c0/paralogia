@@ -126,6 +126,11 @@ static int _pce_comp(const void * a, const void * b) {
   if (aa->order > bb->order) return +1;
   return 0;
 }
+static void _pce_remove(pce_t * o) {
+  // TODO: update indices
+  *o = g_pces[--g_pces_n];
+  qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
+}
 static void _run_play_turn(void) {
   if (tim_delta(&g_play_turn_tim) < 0.4) return;
 
@@ -147,13 +152,8 @@ static void _run_play_turn(void) {
         p.x += dx;
         p.y += dy;
         pce_t * o = p2pce(p);
-        if (o) {
-          // TODO: death animation
-          // TODO: update indices
-          *o = g_pces[--g_pces_n];
-          qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
-          return;
-        }
+        // TODO: death animation
+        if (o) return _pce_remove(o);
 
         pce->pos = p;
         g_glb.trans.x = pce->pos.x + 0.5;
@@ -192,8 +192,8 @@ int g3d_init(const g3d_init_t * t) {
   g_buf_sqr = t->new_buffer(t->ptr, sizeof(sqr_t) * MAX_QUADS);
 
   brd_t * brd = g_board;
-  brd[21] = brd[22] = brd[23] = brd[24] = (brd_t){ pce_k_wall };
-  brd[41] = brd[61] = brd[64] = (brd_t){ pce_k_wall };
+  brd[21] = brd[22] = brd[23] = brd[24] = (brd_t){ brd_k_wall };
+  brd[41] = brd[61] = brd[64] = (brd_t){ brd_k_wall };
 
   g_pces[0] = (pce_t) { {1,4}, {1,4}, pce_k_ally,  1 };
   g_pces[1] = (pce_t) { {4,5}, {4,5}, pce_k_ally,  2 };
@@ -473,7 +473,7 @@ static void _eai_check_dir(int i, int dx, int dy) {
   while (1) {
     p.x += dx; if (p.x < 0 || p.x >= BOARD_SIZE) return;
     p.y += dy; if (p.y < 0 || p.y >= BOARD_SIZE) return;
-    if (p2brd(p)->piece != pce_k_none) return;
+    if (p2brd(p)->kind != brd_k_none) return;
 
     // TODO: attack allies
 
@@ -600,7 +600,7 @@ int _mouse_move(int x, int y) {
     int ix = g_glb.pick.x + d * sx;
     int iy = g_glb.pick.y + d * sy;
     brd_t * b = xy2brd(ix, iy);
-    if (b->piece) {
+    if (b->kind != brd_k_none) {
       valid = 0;
       break;
     }
@@ -652,24 +652,28 @@ void g3d_mouse_cancel(int x, int y) {
   cancel();
 }
 
-// Temp dev hack to allow testing battles in different states.
-static void place(pce_kind_t who) {
+static void place_brd(brd_kind_t who) {
   if (g_glb.mouse.x < 0) return;
-  if (who >= pce_k_max) return;
+
+  *p2brd(g_glb.mouse) = (brd_t){ who };
 
   pce_t * m = p2pce(g_glb.mouse);
-  if (who == pce_k_none || who == pce_k_wall) {
-    if (m) {
-      for (; m && m != &g_pces[g_pces_n - 1]; m++) *m = *(m + 1);
-      g_pces_n--;
-    }
-    *p2brd(g_glb.mouse) = (brd_t){ who };
+  if (m) _pce_remove(m);
+
+  g_board_loaded = 0;
+}
+static void place_pce(pce_kind_t who) {
+  if (g_glb.mouse.x < 0) return;
+
+  *p2brd(g_glb.mouse) = (brd_t){ 0 };
+
+  pce_t * m = p2pce(g_glb.mouse);
+  if (who == pce_k_none) {
+    if (m) _pce_remove(m);
   } else if (m) {
     m->target = m->pos;
     m->kind   = who;
   } else {
-    *p2brd(g_glb.mouse) = (brd_t){ 0 };
-
     int order = 1;
     for (int i = 0; i < g_pces_n; i++) {
       if (g_pces[i].order >= order) order = g_pces[i].order + 1;
@@ -689,8 +693,22 @@ void g3d_key(g3d_key_t key, int down) {
   if (_is_playturn()) return;
 
   if (key == g3d_key_cancel) cancel();
-  if (down && key >= g3d_key_0 && key <= g3d_key_9) place(key - g3d_key_0);
-  if (down && key == g3d_key_action) play_turn(); 
+
+  if (down) switch(key) {
+    default: return;
+
+    case g3d_key_action: return play_turn();
+
+    // Keys 0~3 are temp dev hack to allow testing battles in different states.
+    case g3d_key_0: {
+      place_brd(brd_k_none);
+      place_pce(pce_k_none);
+      return;
+    }
+    case g3d_key_1: return place_brd(brd_k_wall);
+    case g3d_key_2: return place_pce(pce_k_ally);
+    case g3d_key_3: return place_pce(pce_k_enemy);
+  }
 }
 
 void g3d_scroll(float x, float y) {

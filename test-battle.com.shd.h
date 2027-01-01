@@ -11,15 +11,20 @@ typedef struct glb_s {
 } glb_t;
 
 typedef enum {
+  brd_k_none  = 0,
+  brd_k_wall,
+  brd_k_max,
+} brd_kind_t;
+
+typedef enum {
   pce_k_none  = 0,
-  pce_k_wall,
   pce_k_ally,
   pce_k_enemy,
   pce_k_max,
 } pce_kind_t;
 
 typedef struct brd_s {
-  pce_kind_t piece;
+  brd_kind_t kind;
 } brd_t;
 typedef struct mov_s {
   int2 from;
