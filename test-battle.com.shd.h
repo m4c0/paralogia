@@ -13,6 +13,7 @@ typedef struct glb_s {
 typedef enum {
   brd_k_none  = 0,
   brd_k_wall,
+  brd_k_loot,
   brd_k_max,
 } brd_kind_t;
 
@@ -24,6 +25,7 @@ typedef enum {
 } pce_kind_t;
 
 typedef struct brd_s {
+  // TODO: break into sprite+visible+walkable
   brd_kind_t kind;
 } brd_t;
 typedef struct mov_s {

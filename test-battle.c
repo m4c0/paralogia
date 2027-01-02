@@ -196,6 +196,7 @@ int g3d_init(const g3d_init_t * t) {
   brd_t * brd = g_board;
   brd[21] = brd[22] = brd[23] = brd[24] = (brd_t){ brd_k_wall };
   brd[41] = brd[61] = brd[64] = (brd_t){ brd_k_wall };
+  brd[65] = (brd_t){ brd_k_loot };
 
   g_pces[0] = (pce_t) { {1,4}, {1,4}, pce_k_ally,  1 };
   g_pces[1] = (pce_t) { {4,5}, {4,5}, pce_k_ally,  2 };
@@ -366,6 +367,10 @@ static int _layout_gui(void) {
     _draw_str(_str_hover_fn, 20, 60, _pce_kind_str(pce->kind));
     _draw_strf(_str_hover_fn, 20, 120, _(lid_order_number), pce->order);
   }
+
+  // TODO: board hover (i.e. loot)
+  // TODO: loot with more details as player gets closer
+  // TODO: pick one random piece of loot
   
   return 0;
 }
@@ -729,6 +734,7 @@ void g3d_key(g3d_key_t key, int down) {
     case g3d_key_1: place_brd(brd_k_wall);  break;
     case g3d_key_2: place_pce(pce_k_ally);  break;
     case g3d_key_3: place_pce(pce_k_enemy); break;
+    case g3d_key_4: place_brd(brd_k_loot);  break;
   }
   _update_enemies();
 }

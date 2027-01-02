@@ -59,6 +59,7 @@ typedef enum {
   g3d_key_1,
   g3d_key_2,
   g3d_key_3,
+  g3d_key_4,
   g3d_key_9 = g3d_key_0 + 9,
 } g3d_key_t;
 void g3d_key(g3d_key_t key, int down);
