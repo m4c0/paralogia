@@ -509,6 +509,8 @@ static void _update_enemy(pce_t * e) {
   _eai_qhead = _eai_qtail = 0;
   _eai_eorder = e->order;
 
+  // TODO: consider "sticking" to a target
+  // TODO: consider manhattan distance as tie-break
   for (int i = 0; i < g_pces_n; i++) {
     pce_t * a = &g_pces[i];
     if (a->kind != pce_k_ally) continue;
@@ -582,8 +584,8 @@ int _mouse_move(int x, int y) {
   for (int i = 0; valid && i < g_pces_n; i++) {
     pce_t * p = &g_pces[i];
     if (pick == p) continue;
+    if (p->kind == pce_k_enemy) continue;
 
-    // TODO: disconsider enemy moves
     int2 a, b, c;
     if (pick->order < p->order) {
       a = p->pos;
