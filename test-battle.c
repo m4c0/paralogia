@@ -131,6 +131,7 @@ static void _pce_remove(pce_t * o) {
   *o = g_pces[--g_pces_n];
   qsort(g_pces, g_pces_n, sizeof(pce_t), _pce_comp);
 }
+static void _update_enemies(void);
 static void _run_play_turn(void) {
   if (tim_delta(&g_play_turn_tim) < 0.4) return;
 
@@ -166,6 +167,7 @@ static void _run_play_turn(void) {
   }
 
   g_play_turn_tim = (tim_t){0};
+  _update_enemies();
 }
 
 static const char * _(lang_id_t l) {
@@ -199,6 +201,8 @@ int g3d_init(const g3d_init_t * t) {
   g_pces[1] = (pce_t) { {4,5}, {4,5}, pce_k_ally,  2 };
   g_pces[2] = (pce_t) { {2,2}, {2,2}, pce_k_enemy, 3 };
   g_pces_n = 3;
+
+  _update_enemies();
 
   return g_ppl_brd ? 0 : 1;
 }
@@ -475,7 +479,7 @@ static void _eai_check_dir(int i, int dx, int dy) {
     p.y += dy; if (p.y < 0 || p.y >= BOARD_SIZE) return;
     if (p2brd(p)->kind != brd_k_none) return;
 
-    // TODO: attack allies
+    // TODO: consider deaths in pathing
 
     for (int j = 0; j < g_pces_n; j++) {
       pce_t * pce = &g_pces[j];
@@ -571,6 +575,7 @@ int _mouse_move(int x, int y) {
     return 0;
   }
 
+  // TODO: consider deaths in pathing
   int valid = 1;
 
   pce_t * pick = p2pce(g_glb.pick);
@@ -578,6 +583,7 @@ int _mouse_move(int x, int y) {
     pce_t * p = &g_pces[i];
     if (pick == p) continue;
 
+    // TODO: disconsider enemy moves
     int2 a, b, c;
     if (pick->order < p->order) {
       a = p->pos;
