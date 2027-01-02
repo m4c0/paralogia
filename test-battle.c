@@ -531,7 +531,10 @@ static void _update_enemy(pce_t * e) {
   }
 
   int pe = p2idx(e->pos);
-  if (_eai_dist[pe] == EAI_MAX_DIST) return;
+  if (_eai_dist[pe] == EAI_MAX_DIST) {
+    e->target = e->pos;
+    return;
+  }
 
   int te = _eai_target[pe];
   e->target.x = te % BOARD_SIZE;
@@ -721,12 +724,13 @@ void g3d_key(g3d_key_t key, int down) {
     case g3d_key_0: {
       place_brd(brd_k_none);
       place_pce(pce_k_none);
-      return;
+      break;
     }
-    case g3d_key_1: return place_brd(brd_k_wall);
-    case g3d_key_2: return place_pce(pce_k_ally);
-    case g3d_key_3: return place_pce(pce_k_enemy);
+    case g3d_key_1: place_brd(brd_k_wall);  break;
+    case g3d_key_2: place_pce(pce_k_ally);  break;
+    case g3d_key_3: place_pce(pce_k_enemy); break;
   }
+  _update_enemies();
 }
 
 void g3d_scroll(float x, float y) {
